@@ -420,7 +420,7 @@ public sealed partial class Workbench : IDisposable
 			{
 				Instrument = track.Patch is { } patch ? $"patch {patch.Name}" : track.Kit is { } kit ? $"kit {kit.Name}" : "",
 				Index = IndexOfTrack(song, track),
-				InstrumentName = track.Patch?.Name ?? track.Kit?.Name ?? "",
+				InstrumentName = InstrumentReference(track.Patch?.Name ?? track.Kit?.Name ?? "", track.Kit is not null),
 				IsKit = track.Kit is not null,
 			};
 			foreach (var section in song.Sections)
@@ -548,6 +548,11 @@ public sealed partial class Workbench : IDisposable
 		var index = track.IsKit
 			? _catalog.Kits.ToList().FindIndex(k => k.Name == track.InstrumentName)
 			: _catalog.Patches.ToList().FindIndex(p => p.Name == track.InstrumentName);
+		if (index < 0 && LibrarySound(track.InstrumentName, track.IsKit) is { } sound)
+		{
+			EditLibrarySound(track.Name, sound);
+			return;
+		}
 		if (index < 0)
 		{
 			ViewModel.Error = $"{track.InstrumentName} isn't in the project's catalog, so it can't be opened.";

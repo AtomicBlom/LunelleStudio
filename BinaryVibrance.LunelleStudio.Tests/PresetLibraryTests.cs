@@ -261,6 +261,73 @@ public class PresetLibraryTests
 	}
 
 	[Test]
+	public void A_track_plays_a_library_sound_and_editing_it_makes_one_of_the_project_s_based_on_it()
+	{
+		using var bench = new Bench();
+		var model = bench.Workbench.ViewModel;
+		bench.Workbench.Instruments.ShouldContain(("lunelle:synths/supersaw", false));
+		bench.Workbench.Instruments.ShouldContain(("lunelle:general", true));
+
+		// Chosen for a track, the manifest lists the library, and the song names it once the project is read again with it
+		model.Tracks.Single(t => t.Name == "lead").SetInstrument("lunelle:synths/supersaw", isKit: false);
+		bench.ReadAgain();
+		model.Error.ShouldBeNullOrEmpty();
+		var lead = model.Tracks.Single(t => t.Name == "lead");
+		lead.InstrumentName.ShouldBe("lunelle:synths/supersaw");
+		JReader.Parse(bench.Files.ReadText(Path.Combine(bench.Root, MusicFolder.ProjectFileName)))["libraries"]!["lunelle"].ShouldNotBeNull();
+
+		// Opened to edit, it is a draft: a patch of the project's based on it, which the track plays while it is tried
+		var manifestPath = Path.Combine(bench.Root, MusicFolder.ProjectFileName);
+		var manifestBefore = bench.Files.ReadText(manifestPath);
+		var draftPath = Path.Combine(bench.Root, "Patches", "synths", "supersaw.patch.json");
+		lead.OpenInstrument();
+		model.Error.ShouldBeNullOrEmpty();
+		JReader.Parse(bench.Files.ReadText(draftPath))["base"]!.Str.ShouldBe("lunelle:synths/supersaw");
+		bench.ReadAgain();
+		model.Tracks.Single(t => t.Name == "lead").InstrumentName.ShouldBe("synths/supersaw");
+		model.SelectedPatch.ShouldBe(model.Patches.Single(p => p.Name == "synths/supersaw").Index);
+		model.Draft.ShouldBe("synths/supersaw");
+		model.DraftShown.ShouldBeTrue();
+
+		// Discarded, the project is as it was: no patch, the manifest as before, the track on the library's, which the keys play
+		model.DiscardDraftCommand.Execute(null);
+		bench.Files.Exists(draftPath).ShouldBeFalse();
+		bench.Files.ReadText(manifestPath).ShouldBe(manifestBefore);
+		model.DockLabel.ShouldBe("preset synths/supersaw");
+		bench.ReadAgain();
+		model.Patches.Select(p => p.Name).ShouldNotContain("synths/supersaw");
+		model.Tracks.Single(t => t.Name == "lead").InstrumentName.ShouldBe("lunelle:synths/supersaw");
+		model.Draft.ShouldBe("");
+		model.DraftShown.ShouldBeFalse();
+	}
+
+	[Test]
+	public void A_library_s_sound_opened_from_the_library_is_a_draft_until_it_is_kept()
+	{
+		using var bench = new Bench();
+		var model = bench.Workbench.ViewModel;
+		var manifestPath = Path.Combine(bench.Root, MusicFolder.ProjectFileName);
+		var manifestBefore = bench.Files.ReadText(manifestPath);
+		bench.Preset("orchestra/harp").AddText.ShouldBe("edit");
+		bench.Preset("orchestra/harp").AddCommand.Execute(null);
+		bench.ReadAgain();
+		model.SelectedPatch.ShouldBe(model.Patches.Single(p => p.Name == "orchestra/harp").Index);
+		model.DraftShown.ShouldBeTrue();
+
+		// Another patch opened, the draft waits, its bar gone until it shows again
+		bench.Workbench.ChoosePatch(model.Patches.Single(p => p.Name == "tone").Index);
+		model.DraftShown.ShouldBeFalse();
+		model.Draft.ShouldBe("orchestra/harp");
+
+		// Kept, it stays the project's
+		model.KeepDraftCommand.Execute(null);
+		model.Draft.ShouldBe("");
+		bench.Files.Exists(Path.Combine(bench.Root, "Patches", "orchestra", "harp.patch.json")).ShouldBeTrue();
+		bench.Files.ReadText(manifestPath).ShouldNotBe(manifestBefore);
+		bench.Preset("orchestra/harp").AddText.ShouldBe("open");
+	}
+
+	[Test]
 	public void A_project_with_code_is_offered_no_presets()
 	{
 		using var session = new OfflineSession();

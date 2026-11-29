@@ -182,7 +182,7 @@ public sealed class WorkbenchViewModel : ViewModel
 		private set => Set(ref field, value);
 	} = -1;
 
-	/// <summary>What the preset on the keyboard says of itself, under the presets' heading; empty when none is.</summary>
+	/// <summary>What the preset on the keyboard says of itself; empty when none is.</summary>
 	public string PresetAbout
 	{
 		get;
@@ -226,7 +226,52 @@ public sealed class WorkbenchViewModel : ViewModel
 			choice.Show(choice.Index == patch);
 		foreach (var choice in Kits)
 			choice.Show(choice.Index == kit);
+		ShowDraftShown();
 	}
+
+	/// <summary>
+	/// The library's sound being tried as the project's own (<see cref="Workbench.DraftPreset"/>), by its id, until it is
+	/// kept or discarded; "" for none.
+	/// </summary>
+	public string Draft
+	{
+		get;
+		private set
+		{
+			if (Set(ref field, value))
+				Changed(nameof(DraftText));
+		}
+	} = "";
+
+	private bool _draftIsKit;
+
+	/// <summary>What the draft is, said over the designer or the kit while it shows it.</summary>
+	public string DraftText => Draft.Length == 0 ? "" : $"A draft of lunelle:{Draft}, not yet the project's. Change it as you like: keep it, or discard it and the project is as it was.";
+
+	/// <summary>Whether what is open is the draft, so its view offers keep and discard.</summary>
+	public bool DraftShown
+	{
+		get;
+		private set => Set(ref field, value);
+	}
+
+	/// <summary>Keeps the draft as the project's.</summary>
+	public ICommand KeepDraftCommand => field ??= new ActionCommand(() => _workbench.KeepDraft());
+
+	/// <summary>Discards the draft, putting back everything it changed.</summary>
+	public ICommand DiscardDraftCommand => field ??= new ActionCommand(() => _workbench.DiscardDraft());
+
+	internal void ShowDraft(string name, bool isKit)
+	{
+		_draftIsKit = isKit;
+		Draft = name;
+		ShowDraftShown();
+	}
+
+	private void ShowDraftShown() =>
+		DraftShown = Draft.Length > 0 && (_draftIsKit
+			? (uint)_selectedKit < (uint)Kits.Count && Kits[_selectedKit].Name == Draft
+			: (uint)_selectedPatch < (uint)Patches.Count && Patches[_selectedPatch].Name == Draft);
 
 	/// <summary>The pieces of the kit chosen, a pad each.</summary>
 	public ObservableCollection<PadViewModel> Pads { get; } = [];

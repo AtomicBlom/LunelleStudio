@@ -3,7 +3,7 @@
     The library: the catalog's songs, patches and kits as lists under their kinds, each row its kind's icon and its name,
     filtered by the words typed, the one chosen lit. A click opens a row; a list reached with Tab takes the arrows and Enter,
     while a click gives the keys back to the workbench (WorkbenchFocus). A new song or patch is made from its kind's +. Under them, for a project of
-    files alone, the presets: a click plays one on the keys, its add copies it into the project (open, once it has it). Over the view it folds away once something is chosen; Pin keeps it open as a column of its own.
+    files alone, the presets: a click plays one on the keys, its edit opens a draft of it to keep or discard (open, once the project has it). Over the view it folds away once something is chosen; Pin keeps it open as a column of its own.
 -->
 <ContentControl xmlns="https://github.com/AtomicBlom/Vysara/ui"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -254,14 +254,12 @@
                                   StrokeLineJoin="Round" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="1" Text="LUNELLE'S SOUNDS" FontSize="10" Foreground="{x:Static views:Theme.Faint}" Margin="6,0,0,0" VerticalAlignment="Center" />
                         </Grid>
-                        <TextBlock Text="Lunelle's library (lunelle:…). Click one to play it on the keys; add makes a sound of this project's based on it, to change without copying." FontSize="11" Foreground="{x:Static views:Theme.Faint}"
+                        <TextBlock Text="Lunelle's library (lunelle:…). Click one to play it on the keys; edit opens a draft of it to change, which you keep for the project or discard." FontSize="11" Foreground="{x:Static views:Theme.Faint}"
                                    TextWrapping="Wrap" Margin="8,0,6,4" />
-                        <TextBlock Text="{x:Bind ViewModel.PresetAbout, Mode=OneWay}" FontSize="11" Foreground="{x:Static views:Theme.Dim}"
-                                   TextWrapping="Wrap" Margin="8,0,6,6" />
                         <ListView x:Name="PresetList" ItemsSource="{x:Bind ViewModel.Presets, Mode=OneWay}" IsItemClickEnabled="True">
                             <ListView.ItemTemplate>
                                 <DataTemplate x:DataType="wb:PresetViewModel">
-                                    <Grid Tag="{x:Bind Self}" Visibility="{x:Bind IsVisible, Mode=OneWay}">
+                                    <Grid Tag="{x:Bind Self}" Visibility="{x:Bind IsVisible, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind About}">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />

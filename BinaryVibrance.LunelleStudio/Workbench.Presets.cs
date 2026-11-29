@@ -117,6 +117,49 @@ public sealed partial class Workbench
 		return null;
 	}
 
+	// The library's sounds a track can play, by reference, for a project of files alone
+	private IEnumerable<(string Name, bool IsKit)> LibrarySounds =>
+		Presets is { } library && _catalog.Folder is not null ? library.Presets.Select(p => (p.Reference, p.IsKit)) : [];
+
+	// How a song names what a track plays, from its built name: the project's own by its id, a library's sound (built as
+	// its id alone) by its reference, lunelle:bass/glide-sub, so the lists of instruments find it
+	private string InstrumentReference(string name, bool isKit) =>
+		(isKit ? Index(_catalog.Kits, name) : Index(_catalog.Patches, name)) < 0
+		&& Presets?.Presets.FirstOrDefault(p => p.IsKit == isKit && p.Name == name) is { } sound
+			? sound.Reference
+			: name;
+
+	// The library's sound a track names (lunelle:bass/glide-sub), or null for the project's own
+	private Preset? LibrarySound(string instrument, bool isKit) =>
+		Presets is { } library && IsLibraryReference(instrument)
+			? library.Presets.FirstOrDefault(p => p.IsKit == isKit && p.Reference == instrument)
+			: null;
+
+	// The library listed in the project's manifest where a song is to name one of its sounds, and whether it was listed
+	// just now (so the project must be read again before a song can name it); why it couldn't be, or null
+	private string? ListsLibraryFor(string instrument, out bool listedNow)
+	{
+		var listed = false;
+		var why = Presets is { } library && _catalog.Folder is { } folder && IsLibraryReference(instrument)
+			? EditManifest(folder, manifest => listed = ListLibrary(manifest, library))
+			: null;
+		listedNow = listed;
+		return why;
+	}
+
+	private static bool IsLibraryReference(string instrument) => instrument.StartsWith(PresetLibrary.LibraryName + ":", StringComparison.Ordinal);
+
+	/// <summary>
+	/// Opens a library's sound a track plays to change it: a draft of the project's own based on it
+	/// (<see cref="DraftPreset"/>), which this track plays while it is tried, so the edits are heard here and the other
+	/// songs keep the library's; kept, or discarded and the track given the library's again.
+	/// </summary>
+	private void EditLibrarySound(string track, Preset sound)
+	{
+		if (DraftPreset(sound, track) is { } why)
+			ViewModel.Error = why;
+	}
+
 	// Changes the project's manifest by `change`, writing it when it says it changed; why it couldn't be, or null
 	private string? EditManifest(string folder, Func<JObject, bool> change)
 	{

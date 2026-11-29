@@ -177,9 +177,10 @@ internal sealed partial class CatalogBrowser : ContentControl, INotifyPropertyCh
 			CueFlyouts.AskForCue(workbench, NewCue);
 	}
 
+	// The workbench has two libraries, pinned and flown out, on one view model: the one showing answers, not both
 	private void ShowCueMenu(CueEntryViewModel cue)
 	{
-		if (ViewModel?.Workbench is { } workbench)
+		if (Visibility == Visibility.Visible && ViewModel?.Workbench is { } workbench)
 			CueFlyouts.ShowCueMenu(workbench, cue, CueList);
 	}
 

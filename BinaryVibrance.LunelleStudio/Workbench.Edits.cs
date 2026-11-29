@@ -21,9 +21,12 @@ public sealed partial class Workbench
 	// The lists in a section of a song's file whose entries name a track: a rename or a delete of the track reaches each
 	private static readonly string[] TrackLists = ["parts", "sweeps"];
 
-	/// <summary>The catalog's patches and kits by name: what a track can play.</summary>
+	/// <summary>
+	/// What a track can play: the catalog's patches and kits by name, then, for a project of files alone, the library's
+	/// sounds by reference (<c>lunelle:bass/glide-sub</c>).
+	/// </summary>
 	public IReadOnlyList<(string Name, bool IsKit)> Instruments =>
-		[.. _catalog.Patches.Select(p => (p.Name, false)), .. _catalog.Kits.Select(k => (k.Name, true))];
+		[.. _catalog.Patches.Select(p => (p.Name, false)), .. _catalog.Kits.Select(k => (k.Name, true)), .. LibrarySounds];
 
 	// An edit of one section in the song's file, then the song built again
 	private void EditSection(int section, Action<JsonObject> change)
@@ -484,9 +487,13 @@ public sealed partial class Workbench
 	{
 		if (!CanEditSong)
 			return "This song is defined in code. Tracks can be added only to songs with a .song.json file.";
-		var name = instrument;
+		// Named by the sound's leaf: glide-sub of lunelle:bass/glide-sub
+		var stem = instrument[(instrument.LastIndexOfAny([':', '/']) + 1)..];
+		var name = stem;
 		for (var n = 2; _song?.Tracks.Any(t => t.Name == name) == true; n++)
-			name = $"{instrument} {n}";
+			name = $"{stem} {n}";
+		if (ListsLibraryFor(instrument, out _) is { } unlisted)
+			return unlisted;
 		if (AddTrack(name, instrument, isKit, at) is { } why)
 			return why;
 		if (ViewModel.Tracks.FirstOrDefault(t => t.Name == name) is { } added)
@@ -519,8 +526,21 @@ public sealed partial class Workbench
 		return null;
 	}
 
-	/// <summary>Gives a track another instrument from the catalog.</summary>
-	internal void SetInstrument(string track, string instrument, bool isKit) =>
+	/// <summary>Gives a track another instrument from the catalog, or one of the library's sounds.</summary>
+	internal void SetInstrument(string track, string instrument, bool isKit)
+	{
+		if (ListsLibraryFor(instrument, out var listedNow) is { } unlisted)
+		{
+			ViewModel.Error = unlisted;
+			return;
+		}
+		// The manifest just changed: the song names the library once the project has been read again with it
+		if (listedNow && _songIndex >= 0)
+		{
+			_repoint = (_catalog.Songs[_songIndex].Name, track, instrument, isKit);
+			ViewModel.BuildText = $"Listing Lunelle's library in the project. {track} plays {instrument} once it is read again.";
+			return;
+		}
 		EditSong(root =>
 		{
 			foreach (var t in (root["tracks"] as JsonArray ?? []).OfType<JsonObject>())
@@ -531,6 +551,7 @@ public sealed partial class Workbench
 					t[isKit ? "kit" : "patch"] = instrument;
 				}
 		});
+	}
 
 	/// <summary>Takes a track out, with every part it plays and every sweep of it.</summary>
 	internal void DeleteTrack(string track) =>
@@ -738,13 +759,24 @@ public sealed partial class Workbench
 			name = $"{stem}-{n}";
 		if (DuplicatePatch(patch, name) is { } why)
 			return why;
-		_repoint = (_catalog.Songs[_songIndex].Name, track, name);
+		_repoint = (_catalog.Songs[_songIndex].Name, track, name, false);
 		ViewModel.BuildText = $"Copying {patch} as {name} for this song. {track} plays it once the build finishes.";
 		return null;
 	}
 
-	// A track of a song to play a patch copied for it, once the project has built with the copy
-	private (string Song, string Track, string Patch)? _repoint;
+	// A track of a song to play a patch or kit made for it (a copy, or one based on a library's sound), once the project
+	// has built with it
+	private (string Song, string Track, string Instrument, bool IsKit)? _repoint;
+
+	// The track pointed at what was awaited, if it waits for it
+	private void Repoint(string name, bool isKit)
+	{
+		if (_repoint is not { } repoint || repoint.Instrument != name || repoint.IsKit != isKit)
+			return;
+		_repoint = null;
+		if (_songIndex >= 0 && _catalog.Songs[_songIndex].Name == repoint.Song)
+			SetInstrument(repoint.Track, repoint.Instrument, isKit);
+	}
 
 	/// <summary>Says in the patch designer which songs the patch shown is used in, so an edit's reach is clear.</summary>
 	private void ShowPatchUsage(string patch)
@@ -806,6 +838,9 @@ public sealed partial class Workbench
 	// The catalog built again: what was just made, opened if it lists it now; a patch copied for a track, given to it first
 	private void OpenAwaited()
 	{
+		// A track waiting on the library listed in the manifest, which the project read again has
+		if (_repoint is { } waiting && IsLibraryReference(waiting.Instrument))
+			Repoint(waiting.Instrument, waiting.IsKit);
 		if (_awaiting is not { } awaited)
 			return;
 		if (awaited.Kind == Awaited.Song && Index(_catalog.Songs, awaited.Name) is >= 0 and var song)
@@ -816,17 +851,13 @@ public sealed partial class Workbench
 		else if (awaited.Kind == Awaited.Kit && Index(_catalog.Kits, awaited.Name) is >= 0 and var kit)
 		{
 			_awaiting = null;
+			Repoint(awaited.Name, isKit: true);
 			ChooseKit(kit);
 		}
 		else if (awaited.Kind == Awaited.Patch && Index(_catalog.Patches, awaited.Name) is >= 0 and var patch)
 		{
 			_awaiting = null;
-			if (_repoint is { } repoint && repoint.Patch == awaited.Name)
-			{
-				_repoint = null;
-				if (_songIndex >= 0 && _catalog.Songs[_songIndex].Name == repoint.Song)
-					SetInstrument(repoint.Track, repoint.Patch, isKit: false);
-			}
+			Repoint(awaited.Name, isKit: false);
 			ChoosePatch(patch);
 		}
 	}

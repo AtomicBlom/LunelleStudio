@@ -371,3 +371,6 @@ scratch-pub/
 
 ## This machine's own build settings (dev.local.props: where the engine, the audio and Vysara come from)
 *.local.props
+
+# lunelle-studio: the workbench's own state (where it was left, its unsaved edits' journal), kept beside each music project it opens
+.lunelle-studio/

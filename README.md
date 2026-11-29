@@ -38,8 +38,10 @@ document, unsaved edits and all.
 filtered by words and by kind. A pattern dragged onto a part in Arrange plays there, onto a lane it is a new part, and
 with Shift a copy; a part's notes extract into one, and one detaches back. A cue is imported into the open song with a
 tick; made from the library, the strip, or a condition naming it; and edited, renamed and deleted across every song.
-**Lunelle's sounds** (`lunelle:…`, `PresetLibrary`) play on the keys with a click, and **add** makes a sound of the
-project's based on one, which saves only what it changes: the designer marks each line it changes, with **revert**.
+**Lunelle's sounds** (`lunelle:…`, `PresetLibrary`) play on the keys with a click, and a track plays one as readily as
+the project's own. **edit** (or a track's **Edit patch**) opens a draft of one to change, heard on the keys and by the
+track: **keep** makes it a sound of the project's based on the library's, which saves only what it changes (the
+designer marks each line it changes, with **revert**), and **discard** leaves the project as it was.
 **exports** plays a song's exports live, renders them to WAV, and records new ones from the cues and track macros moved
 as it plays; the automation lane under Arrange's tracks shows and edits an export's events. The UI's specs are `docs/spec/ui-*.md`.
 

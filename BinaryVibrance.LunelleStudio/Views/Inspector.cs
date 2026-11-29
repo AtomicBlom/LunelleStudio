@@ -376,7 +376,9 @@ internal sealed class Inspector : ContentControl
 			VerticalAlignment = VerticalAlignment.Center,
 		});
 		open.Content = label;
-		ToolTipService.SetToolTip(open, track.IsKit
+		ToolTipService.SetToolTip(open, track.InstrumentName.StartsWith(PresetLibrary.LibraryName + ":", StringComparison.Ordinal)
+			? $"{track.InstrumentName} is Lunelle's: open a draft of it to change, which this track plays while you try it. Keep it to make it the project's own, or discard it and the track plays Lunelle's again. Other songs keep Lunelle's."
+			: track.IsKit
 			? $"Open {track.InstrumentName} in the Kit view"
 			: $"Open {track.InstrumentName} in the patch designer. Edits are heard in the song from the next bar and saved to the patch file.");
 		open.Click += (_, _) => Track?.OpenInstrument();

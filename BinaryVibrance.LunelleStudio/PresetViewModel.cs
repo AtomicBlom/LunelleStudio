@@ -27,6 +27,9 @@ public sealed class PresetViewModel : ViewModel
 	/// <summary>The kind of instrument it is: "keys", "bass", "sampled".</summary>
 	public string Category => Preset.Category;
 
+	/// <summary>What it is, from its file, for its row's tooltip; its name where its file says nothing.</summary>
+	public string About => Preset.About is { Length: > 0 } about ? about : Preset.Name;
+
 	/// <summary>Whether it is a kit.</summary>
 	public bool IsKit => Preset.IsKit;
 
@@ -57,23 +60,23 @@ public sealed class PresetViewModel : ViewModel
 		}
 	}
 
-	/// <summary>What its button says: "add", or "open" once the project has it.</summary>
-	public string AddText => InProject ? "open" : "add";
+	/// <summary>What its button says: "edit", or "open" once the project has it.</summary>
+	public string AddText => InProject ? "open" : "edit";
 
 	/// <summary>What its button does, said.</summary>
 	public string AddTip => InProject
 		? $"The project has {Name}: open it"
-		: IsKit ? $"Copy {Name} into the project, with its samples or the patches it plays, and open it" : $"Copy {Name} into the project's patches and open it";
+		: $"Open a draft of {Name} to change, heard on the keys: keep it to make it the project's own, or discard it and the project is as it was";
 
 	/// <summary>Plays it on the keyboard, as the library has it.</summary>
 	public ICommand TryCommand { get; }
 
-	/// <summary>Copies it into the project, or opens the project's.</summary>
+	/// <summary>Opens a draft of it to change (<see cref="Workbench.DraftPreset"/>), or opens the project's.</summary>
 	public ICommand AddCommand { get; }
 
 	private void Add()
 	{
-		if (_workbench.AddPreset(Preset) is { } why)
+		if (_workbench.DraftPreset(Preset) is { } why)
 			_workbench.ViewModel.Error = why;
 	}
 }

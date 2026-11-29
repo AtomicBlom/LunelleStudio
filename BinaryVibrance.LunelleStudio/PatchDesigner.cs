@@ -745,7 +745,8 @@ public sealed class PatchDesigner : ViewModel
 	private void EnvelopeItems(string title, string path, Func<EnvelopeShape> get, Action<EnvelopeShape> set)
 	{
 		// An envelope is one value in the file ("adsr 0.01 0.3 0.7 0.2"): each of its lines stands for it whole
-		Paths(path, ("shape", ""), ("attack", ""), ("decay", ""), ("sustain", ""), ("release", ""), ("rings", ""));
+		Paths(path, ("shape", ""), ("attack", ""), ("decay", ""), ("sustain", ""), ("release", ""), ("falls while held", ""), ("fall", ""),
+			("steady decay", ""), ("rings", ""));
 		Show(InspectorItemViewModel.Heading(title));
 		Show(InspectorItemViewModel.Choice("shape", EnvelopeKinds, () => EnvelopeKind(get()), kind =>
 		{
@@ -766,6 +767,15 @@ public sealed class PatchDesigner : ViewModel
 				Show(InspectorItemViewModel.Scaled("decay", () => get().Decay, v => set(get() with { Decay = v }), 0.005f, 10f, "s"));
 				Show(InspectorItemViewModel.Number("sustain", () => get().Sustain, v => set(get() with { Sustain = v }), 0f, 1f));
 				Show(InspectorItemViewModel.Scaled("release", () => get().Release, v => set(get() with { Release = v }), 0.005f, 10f, "s"));
+				// As an FM chip's envelope: on down from the sustain while held, and a decay even in decibels
+				Show(InspectorItemViewModel.Toggle("falls while held", () => get().Fall > 0f, on =>
+				{
+					set(get() with { Fall = on ? 4f : 0f });
+					ShowInspector();
+				}));
+				if (get().Fall > 0f)
+					Show(InspectorItemViewModel.Scaled("fall", () => get().Fall, v => set(get() with { Fall = v }), 0.05f, 60f, "s"));
+				Show(InspectorItemViewModel.Toggle("steady decay", () => get().Steady, on => set(get() with { Steady = on })));
 				break;
 			case 1:
 				Show(InspectorItemViewModel.Scaled("rings", () => get().Decay, v => set(EnvelopeShape.Struck(v)), 0.001f, 12f, "s"));

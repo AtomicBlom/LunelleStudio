@@ -112,6 +112,10 @@ public class RollTests
 		RollEdits.Regrid(["D", ".", "D", "U"], Ticks.Eighth, Ticks.Quarter, characters: true).ShouldBeNull();
 		// Triplets and eighths don't divide into each other
 		RollEdits.Regrid(["1", ".", "."], Ticks.Triplet, Ticks.Eighth, characters: false).ShouldBeNull();
+		// Thirty-seconds: a sixteenth's note held over two, and back
+		RollEdits.Regrid(["1", "2"], Ticks.Sixteenth, Ticks.ThirtySecond, characters: false).ShouldBe(["1", "-", "2", "-"]);
+		RollEdits.Regrid(["1", "-", "2", "-"], Ticks.ThirtySecond, Ticks.Sixteenth, characters: false).ShouldBe(["1", "2"]);
+		RollEdits.Regrid(["1", "2", ".", "."], Ticks.ThirtySecond, Ticks.Sixteenth, characters: false).ShouldBeNull();
 
 		RollEdits.Write(line, 4, 2, characters: false).ShouldBe("1 - - - | 3 - . .");
 		RollEdits.Write(["x", ".", "x", ".", "X", ".", "o", "."], 8, 2, characters: true).ShouldBe("x. x. X. o.");
@@ -124,11 +128,12 @@ public class RollTests
 		public readonly Workbench Workbench;
 		public readonly WorkbenchCatalog Catalog;
 
-		// The song file written from code (Code() where none is given), and the catalog's song built from it too
-		public Rig(Func<Song>? code = null)
+		// The song file written from code (Code() where none is given), or as `file` says, and the catalog's song built from
+		// the code too
+		public Rig(Func<Song>? code = null, string? file = null)
 		{
 			code ??= Code;
-			File.WriteAllText(Path, SongFile.Write(code(), new SongNames { Patch = p => p.Name }));
+			File.WriteAllText(Path, file ?? SongFile.Write(code(), new SongNames { Patch = p => p.Name }));
 			Catalog = new WorkbenchCatalog
 			{
 				Songs = [("first", code)],
@@ -785,5 +790,150 @@ public class RollTests
 		// Held off from the clip the board showed before the rebuild: the one it shows now follows
 		waits.State = PlacementState.Off;
 		rebuilt.State.ShouldBe(PlacementState.Off);
+	}
+
+	// A part of the song's own patterns: a, then "two" (a and b), then an ending a variation picks, e1 or e2
+	private const string Pieces = """
+		{
+		  "format": "lunelle-song/3",
+		  "tempo": 120,
+		  "tracks": [{ "name": "lead", "patch": "click" }],
+		  "variations": [{ "name": "end", "options": 2, "pick": "cycle" }],
+		  "patterns": {
+		    "a": { "line": "quarters", "notes": "1 3 5 3" },
+		    "b": { "line": "quarters", "notes": "5 5 5 5" },
+		    "e1": { "line": "quarters", "notes": "1 . . ." },
+		    "e2": { "line": "quarters", "notes": "3 . . ." },
+		    "two": { "play": ["a", "b"] }
+		  },
+		  "sections": [
+		    { "name": "verse", "bars": 4, "parts": [{ "track": "lead", "name": "melody", "play": ["a", "two", { "variation": "end", "options": ["e1", "e2"] }] }],
+		      "exits": [{ "then": "verse" }] }
+		  ]
+		}
+		""";
+
+	[Test]
+	public void A_part_of_pieces_is_a_clip_an_option_and_the_roll_edits_the_piece_at_the_bar_chosen()
+	{
+		using var rig = new Rig(file: Pieces);
+		var model = rig.Workbench.ViewModel;
+		var clips = model.Tracks[0].Placements;
+		clips.Count.ShouldBe(2);
+		clips.Select(c => c.When).ShouldBe(["end is 1", "end is 2"]);
+
+		// Bar 3 is b, inside "two", the song's own pattern
+		rig.Workbench.SelectPlacement(clips[0], 2);
+		var roll = model.Roll;
+		roll.Title.ShouldBe("melody · verse · bar 3 · pattern b");
+		roll.Notes.Select(n => n.Token).ShouldBe(["5", "5", "5", "5"]);
+
+		// Bar 4 of the second option's clip is e2, a used once (a is in two places)
+		rig.Workbench.SelectPlacement(clips[1], 3);
+		roll.Title.ShouldBe("melody · verse · bar 4 · end is 2 · pattern e2");
+		roll.Notes.Select(n => n.Token).ShouldBe(["3"]);
+		rig.Workbench.SelectPlacement(model.Tracks[0].Placements[0], 0);
+		roll.Title.ShouldBe("melody · verse · bar 1 · pattern a, 2 uses");
+
+		// An edit changes the pattern, where it is: the part's list is as it was
+		var first = roll.Notes[0];
+		roll.Press(first.Step, first.Row, secondary: false, twice: false);
+		roll.DragTo(first.Step, first.Row - 2);
+		roll.Release();
+		var file = (JsonObject)JsonNode.Parse(rig.Workbench.Editor!.Text)!;
+		file["patterns"]!["a"]!["notes"]!.GetValue<string>().ShouldNotBe("1 3 5 3");
+		file["sections"]![0]!["parts"]![0]!["play"]![0]!.GetValue<string>().ShouldBe("a");
+	}
+
+	// A verse whose melody leads in from the intro with a pickup; the intro's part has none
+	private const string LeadIns = """
+		{
+		  "format": "lunelle-song/3",
+		  "tempo": 120,
+		  "tracks": [{ "name": "lead", "patch": "click" }],
+		  "sections": [
+		    { "name": "intro", "bars": 2, "parts": [{ "track": "lead", "name": "pad", "line": "quarters", "notes": "1 . . . | 1 . . ." }] },
+		    { "name": "verse", "bars": 2, "parts": [{ "track": "lead", "name": "melody", "line": "quarters", "notes": "1 3 5 3 | 5 . . .",
+		        "leadIn": { "line": "quarters", "notes": ". . 5 6" } }],
+		      "exits": [{ "then": "intro" }] }
+		  ]
+		}
+		""";
+
+	[Test]
+	public void A_lead_in_is_drawn_over_the_end_of_the_section_before_and_the_roll_edits_adds_and_removes_it()
+	{
+		using var rig = new Rig(file: LeadIns);
+		var model = rig.Workbench.ViewModel;
+		var cells = model.Tracks[0].Cells;
+		var melody = cells[1].Placements[0];
+		melody.HasLeadIn.ShouldBeTrue();
+		cells[0].LeadIns.ShouldBe([melody]);
+		cells[1].LeadIns.ShouldBeEmpty();
+		melody.LeadInNotes.Select(n => n.Tick).ShouldBe([2 * Ticks.Quarter, 3 * Ticks.Quarter]);
+
+		// Chosen, the roll shows it; an edit goes to the part's lead-in
+		melody.SelectLeadIn();
+		var roll = model.Roll;
+		roll.Title.ShouldBe("melody · lead-in into verse");
+		roll.Notes.Select(n => n.Token).ShouldBe(["5", "6"]);
+		model.Tracks[0].Cells[1].Placements[0].IsLeadInChosen.ShouldBeTrue();
+		var first = roll.Notes[0];
+		roll.Press(first.Step, first.Row, secondary: false, twice: false);
+		roll.DragTo(first.Step, first.Row - 2);
+		roll.Release();
+		var part = (JsonObject)JsonNode.Parse(rig.Workbench.Editor!.Text)!["sections"]![1]!["parts"]![0]!;
+		part["leadIn"]!["notes"]!.GetValue<string>().ShouldNotBe(". . 5 6");
+		part["notes"]!.GetValue<string>().ShouldBe("1 3 5 3 | 5 . . .");
+
+		// Removed, the roll goes back to the part; added to the intro's part, a bar of rests drawn after the verse
+		model.Tracks[0].Cells[1].Placements[0].RemoveLeadIn();
+		JsonNode.Parse(rig.Workbench.Editor!.Text)!["sections"]![1]!["parts"]![0]!["leadIn"].ShouldBeNull();
+		model.Tracks[0].Cells[0].LeadIns.ShouldBeEmpty();
+		model.Tracks[0].Cells[0].Placements[0].AddLeadIn().ShouldBeNull();
+		JsonNode.Parse(rig.Workbench.Editor!.Text)!["sections"]![0]!["parts"]![0]!["leadIn"]!["notes"]!.GetValue<string>().ShouldBe(". . . .");
+		model.Tracks[0].Cells[1].LeadIns.Select(c => c.Title).ShouldBe(["pad"]);
+		model.Roll.Title.ShouldBe("pad · lead-in into intro");
+	}
+
+	[Test]
+	public void A_songs_own_patterns_are_listed_renamed_everywhere_made_unique_in_one_place_and_deleted_once_unused()
+	{
+		using var rig = new Rig(file: Pieces);
+		var bench = rig.Workbench;
+		JsonObject File() => (JsonObject)JsonNode.Parse(bench.Editor!.Text)!;
+		bench.SongPatterns().Select(p => (p.Name, p.Kind, p.Bars, p.Uses)).ShouldBe(
+			[("a", "line", 1, 2), ("b", "line", 1, 1), ("e1", "line", 1, 1), ("e2", "line", 1, 1), ("two", "play", 2, 1)]);
+
+		// Renamed, in its place among the others, and wherever it is named
+		bench.RenameSongPattern("a", "b").ShouldNotBeNull();
+		bench.RenameSongPattern("a", "Not A Name").ShouldNotBeNull();
+		bench.RenameSongPattern("a", "opening").ShouldBeNull();
+		var file = File();
+		file["patterns"]!.AsObject().Select(p => p.Key).ShouldBe(["opening", "b", "e1", "e2", "two"]);
+		file["sections"]![0]!["parts"]![0]!["play"]![0]!.GetValue<string>().ShouldBe("opening");
+		file["patterns"]!["two"]!["play"]![0]!.GetValue<string>().ShouldBe("opening");
+
+		// Bar 1 plays it, as does bar 2 inside "two": made unique there, bar 1 keeps the name
+		var model = bench.ViewModel;
+		bench.SelectPlacement(model.Tracks[0].Placements[0], 1);
+		model.Roll.Title.ShouldBe("melody · verse · bar 2 · pattern opening, 2 uses");
+		model.Roll.CanMakeUnique.ShouldBeTrue();
+		bench.MakePieceUnique().ShouldBeNull();
+		file = File();
+		file["patterns"]!["two"]!["play"]![0]!["notes"]!.GetValue<string>().ShouldBe("1 3 5 3");
+		file["sections"]![0]!["parts"]![0]!["play"]![0]!.GetValue<string>().ShouldBe("opening");
+		model.Roll.Title.ShouldBe("melody · verse · bar 2 · pattern two");
+		model.Roll.CanMakeUnique.ShouldBeFalse();
+
+		// Deleted only once nothing plays it; a song with no project keeps its patterns
+		bench.DeleteSongPattern("opening").ShouldNotBeNull();
+		bench.MoveSongPatternToProject("b").ShouldNotBeNull();
+		bench.SelectPlacement(model.Tracks[0].Placements[0], 0);
+		model.Roll.Title.ShouldBe("melody · verse · bar 1 · pattern opening");
+		bench.MakePieceUnique().ShouldBeNull();
+		bench.SongPatterns().Single(p => p.Name == "opening").Uses.ShouldBe(0);
+		bench.DeleteSongPattern("opening").ShouldBeNull();
+		File()["patterns"]!.AsObject().Select(p => p.Key).ShouldBe(["b", "e1", "e2", "two"]);
 	}
 }

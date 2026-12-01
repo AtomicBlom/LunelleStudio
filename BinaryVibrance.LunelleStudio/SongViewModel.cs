@@ -42,6 +42,18 @@ public sealed class SongViewModel : ViewModel
 	/// <summary>Whether the song is a file the workbench edits, so its tempo and scale can be changed.</summary>
 	public bool CanEdit => _workbench.CanEditSong;
 
+	/// <summary>Its own patterns, which its parts, pieces, fills and lead-ins name.</summary>
+	public IReadOnlyList<SongPatternInfo> Patterns => _workbench.SongPatterns();
+
+	/// <summary>Renames one of its own patterns and every place that names it; why it can't be, or null.</summary>
+	public string? RenamePattern(string name, string newName) => _workbench.RenameSongPattern(name, newName);
+
+	/// <summary>Deletes one of its own patterns that nothing plays; why it can't be, or null.</summary>
+	public string? DeletePattern(string name) => _workbench.DeleteSongPattern(name);
+
+	/// <summary>Moves one of its own patterns out to the project's; why it can't be, or null.</summary>
+	public string? MovePatternToProject(string name) => _workbench.MoveSongPatternToProject(name);
+
 	/// <summary>Sets its tempo, in beats a minute.</summary>
 	public void SetTempo(double bpm) => _workbench.SetTempo(bpm);
 

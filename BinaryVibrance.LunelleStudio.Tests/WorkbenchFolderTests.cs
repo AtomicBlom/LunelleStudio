@@ -386,6 +386,56 @@ public class WorkbenchFolderTests
 	}
 
 	[Test]
+	public void A_songs_own_pattern_moves_to_the_project_and_the_song_plays_it_from_there_by_the_same_name()
+	{
+		var root = Path.Combine(Path.GetTempPath(), "lunelle-studio-own-" + Guid.NewGuid().ToString("N")[..8]);
+		var disk = new MemoryFiles();
+		disk.WriteText(Path.Combine(root, MusicFolder.ProjectFileName), Project);
+		disk.WriteText(Path.Combine(root, "Cues", "tunes.cues.json"), Cues);
+		disk.WriteText(Path.Combine(root, "Patches", "tone.patch.json"),
+			PatchFile.Write(PatchSpec.From(Patch.Build("tone", p => p.Out(p.Sine(1f, Env.Adsr(0.005f, 0.1f, 0.6f, 0.1f)))))));
+		var song = Path.Combine(root, "Songs", "tune.song.json");
+		disk.WriteText(song, """
+			{
+			  "format": "lunelle-song/3",
+			  "tempo": 120,
+			  "tracks": [{ "name": "lead", "patch": "tone" }],
+			  "patterns": { "hook": { "line": "quarters", "notes": "1 3 5 8" } },
+			  "sections": [
+			    { "name": "verse", "bars": 2, "parts": [{ "track": "lead", "play": ["hook", "hook"] }], "exits": [{ "then": "verse" }] }
+			  ]
+			}
+			""");
+		var document = ProjectDocument.Open(disk, root);
+		using var session = new OfflineSession();
+		using var workbench = new Workbench(session.Engine, session.Engine.Master, new WorkbenchCatalog()) { Files = document };
+		using var host = WorkbenchFolder.Open(root, workbench);
+		host.Update();
+		host.Current!.Problems.ShouldBeEmpty();
+		workbench.SongPatterns().Select(p => (p.Name, p.Uses)).ShouldBe([("hook", 2)]);
+
+		// Out to the project; the song names it as before, and finds the project's once it is read again
+		var first = host.Current;
+		workbench.MoveSongPatternToProject("hook").ShouldBeNull();
+		document.ReadText(Path.Combine(root, "Patterns", "hook.pattern.json")).ShouldContain("\"notes\": \"1 3 5 8\"");
+		var moved = document.ReadText(song);
+		moved.ShouldNotContain("\"patterns\"");
+		moved.ShouldContain("\"hook\"");
+		var deadline = Stopwatch.StartNew();
+		while (ReferenceEquals(host.Current, first) && deadline.Elapsed < TimeSpan.FromSeconds(10))
+		{
+			host.Update();
+			Thread.Sleep(20);
+		}
+		host.Current!.Problems.ShouldBeEmpty();
+		workbench.ViewModel.LibraryPatterns.Select(p => p.Id).ShouldBe(["hook"]);
+		workbench.SongPatterns().ShouldBeEmpty();
+		// One step
+		document.Undo();
+		document.ReadText(song).ShouldContain("\"patterns\"");
+	}
+
+	[Test]
 	public void A_pattern_dropped_on_a_lane_is_a_new_part_on_a_part_its_content_and_a_beat_fits_no_patch()
 	{
 		var root = Path.Combine(Path.GetTempPath(), "lunelle-studio-drops-" + Guid.NewGuid().ToString("N")[..8]);

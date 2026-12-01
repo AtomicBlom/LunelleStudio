@@ -71,7 +71,7 @@ public sealed class TrackViewModel : ViewModel
 	public string Instrument { get; internal init; } = "";
 
 	/// <summary>How tall its lane is, and its header with it: room for the most parts it plays in any one section.</summary>
-	public float Height => ArrangeLayout.LaneHeight(Cells.Count == 0 ? 1 : Cells.Max(c => c.Placements.Count));
+	public float Height => ArrangeLayout.LaneHeight(Cells.Count == 0 ? 1 : Cells.Max(c => c.Placements.Count + c.LeadIns.Count));
 
 	/// <summary>How far Arrange's lanes are scrolled, which its header follows across.</summary>
 	public ArrangeScroll Scroll => _workbench.ViewModel.ArrangeScroll;

@@ -219,12 +219,13 @@ public sealed partial class Workbench
 		"quarters" => Ticks.Quarter,
 		"eighths" => Ticks.Eighth,
 		"sixteenths" => Ticks.Sixteenth,
+		"thirty-seconds" => Ticks.ThirtySecond,
 		"triplets" => Ticks.Triplet,
 		_ => 0,
 	};
 
 	/// <summary>
-	/// The grid a part's notes are written on (quarters, eighths, sixteenths or triplets) and the grids its kind can be:
+	/// The grid a part's notes are written on (quarters, eighths, sixteenths, thirty-seconds or triplets) and the grids its kind can be:
 	/// a line any, a beat eighths and finer, a strum no triplets. Null for a part that is code.
 	/// </summary>
 	internal (string Grid, IReadOnlyList<string> Grids)? GridOf(Placement placement)
@@ -232,11 +233,11 @@ public sealed partial class Workbench
 		if (_editor?.Part(placement.Section.Index, IndexIn(placement)) is not { } part)
 			return null;
 		if (part["line"]?.GetValue<string>() is { } line)
-			return (line, ["quarters", "eighths", "sixteenths", "triplets"]);
+			return (line, ["quarters", "eighths", "sixteenths", "thirty-seconds", "triplets"]);
 		if (part["beat"]?.GetValue<string>() is { } beat)
-			return (beat, ["eighths", "sixteenths", "triplets"]);
+			return (beat, ["eighths", "sixteenths", "thirty-seconds", "triplets"]);
 		if (part["strum"]?.GetValue<string>() is { } strum)
-			return (strum, ["quarters", "eighths", "sixteenths"]);
+			return (strum, ["quarters", "eighths", "sixteenths", "thirty-seconds"]);
 		return null;
 	}
 
@@ -309,6 +310,53 @@ public sealed partial class Workbench
 		ViewModel.Roll.ShowNone("Select a part in a lane to edit it here.");
 		ViewModel.Pattern.Clear();
 		Rebuild(swap: true);
+	}
+
+	/// <summary>Takes a part's lead-in away; the roll leaves it for the part.</summary>
+	internal void RemoveLeadIn(Placement placement)
+	{
+		if (_selected == (placement.Section.Name, placement.Name))
+			_rollLeadIn = false;
+		EditPart(placement.Section.Index, IndexIn(placement), part => part.Remove("leadIn"));
+	}
+
+	/// <summary>
+	/// Gives a part a lead-in: a bar of rests before its section, written on the part's grid, to fill in the roll, which
+	/// opens on it. Why it can't, or null: a part in code, one with a lead-in already, or one whose grid isn't known.
+	/// </summary>
+	internal string? AddLeadIn(Placement placement)
+	{
+		var (section, index) = (placement.Section.Index, IndexIn(placement));
+		if (_editor?.Part(section, index) is not { } part)
+			return "This part is defined in code, so its lead-in is written there.";
+		if (part["leadIn"] is not null)
+			return "This part has a lead-in already.";
+		var kind = part["line"] is not null ? "line" : part["beat"] is not null ? "beat" : part["strum"] is not null ? "strum" : null;
+		if (kind is null || GridOf(placement) is not { } grid)
+			return "This kind of part can't be given a lead-in here.";
+		var step = GridTicks(grid.Grid);
+		var ticksPerBar = placement.Section.Song.Meter.TicksPerBar;
+		var (perBar, perBeat) = (ticksPerBar / step, Ticks.PerBeat / step);
+		var rests = Enumerable.Repeat(".", perBar).ToList();
+		var leadIn = new JsonObject { [kind] = grid.Grid };
+		if (kind == "beat")
+		{
+			var rows = new JsonObject();
+			foreach (var (piece, _) in part["rows"] as JsonObject ?? [])
+				rows[piece] = RollEdits.Write(rests, perBar, perBeat, characters: true);
+			leadIn["rows"] = rows;
+		}
+		else
+		{
+			leadIn["notes"] = RollEdits.Write(rests, perBar, perBeat, characters: kind == "strum");
+			foreach (var key in new[] { "overChords", "octave", "voicing", "spread" })
+				if (part[key] is { } value)
+					leadIn[key] = value.DeepClone();
+		}
+		EditPart(section, index, p => p["leadIn"] = leadIn);
+		if (FindRow(section, index) is { } row)
+			SelectPlacement(row, leadIn: true);
+		return null;
 	}
 
 	/// <summary>Takes a part's fill out of its last bar.</summary>

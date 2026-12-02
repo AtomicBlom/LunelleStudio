@@ -14,7 +14,7 @@
 //       first, to <its name>.wav beside it.
 //   rescore <analysisDir> <set>
 //       Scores again every candidate a set has scored (drum-scores/<set>/vs-*.json), as they now are.
-//   fit <refsDir> <piece> <kick|tom|snare> <outDir> [--gens n] [--pop n] [--seed n]
+//   fit <refsDir> <piece> <template> <outDir> [--gens n] [--pop n] [--seed n]   (template: kick, tom, snare, snare-thud)
 //       Fits the template to the reference: outDir/<piece>.patch.json, .fit.json, .wav, and its score vs-<piece>.*.
 //   page <analysisDir> <set[=label]> ...
 //       Writes analysisDir/drum-refs/listen.html.
@@ -123,7 +123,7 @@ switch (rest.FirstOrDefault())
 Console.Error.WriteLine("""
 	drums score <refsDir> <piece> <candidate.wav | patch.json> <outPrefix>
 	drums rescore <analysisDir> <set>
-	drums fit <refsDir> <piece> <kick|tom|snare> <outDir> [--gens n] [--pop n] [--seed n]
+	drums fit <refsDir> <piece> <kick|tom|snare|snare-thud> <outDir> [--gens n] [--pop n] [--seed n]
 	drums page <analysisDir> <set[=label]> ...
 	""");
 return 1;

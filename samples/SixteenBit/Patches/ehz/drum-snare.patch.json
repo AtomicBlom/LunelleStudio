@@ -1,0 +1,13 @@
+{
+ "format": "lunelle-patch/2",
+ "about": "A late-80s drum machine's snare, as a 16-bit console's music sampled it: a 225 Hz head that rings through it under noise that rings the shell between 450 and 800 Hz, with hiss above; gone in about a third of a second",
+ "operators": [
+  { "name": "head", "kind": "sine", "fixed": 225, "envelope": "decay 0.45", "level": 0.45 },
+  { "name": "overtone", "kind": "sine", "fixed": 640, "envelope": "decay 0.15", "level": 0.2 },
+  { "name": "hiss", "kind": "noise", "envelope": "decay 0.55" },
+  { "name": "shell", "kind": "modes", "modes": ["fixed 450 0.05", "fixed 600 0.05 0.9", "fixed 680 0.05 0.9", "fixed 760 0.04 0.7"], "drivenBy": ["hiss"] }
+ ],
+ "out": [{ "op": "head" }, { "op": "overtone" }, { "op": "hiss", "level": 0.8 }, { "op": "shell", "level": 0.03 }],
+ "pitchDrop": { "semitones": 2, "seconds": 0.02 },
+ "filter": { "kind": "lowPass", "cutoff": 5500 }
+}

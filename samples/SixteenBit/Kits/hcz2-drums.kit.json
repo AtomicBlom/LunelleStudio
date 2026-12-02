@@ -1,0 +1,35 @@
+{
+ "format": "lunelle-kit/1",
+ "about": "Drums for hcz2",
+ "pieces": [
+  {
+   "piece": "kick",
+   "patch": "hcz2/drum-kick"
+  },
+  {
+   "piece": "tom-high",
+   "patch": "hcz2/drum-tom-high"
+  },
+  {
+   "piece": "tom-mid",
+   "patch": "hcz2/drum-tom-mid"
+  },
+  {
+   "piece": "tom-low",
+   "patch": "hcz2/drum-tom-low"
+  },
+  {
+   "piece": "tom-floor",
+   "patch": "hcz2/drum-tom-floor"
+  },
+  {
+   "piece": "snare",
+   "patch": "hcz2/drum-snare"
+  },
+  {
+   "piece": "hat-closed",
+   "patch": "hcz2/drum-hat-closed",
+   "gainDb": -9
+  }
+ ]
+}

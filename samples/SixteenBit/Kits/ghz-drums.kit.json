@@ -1,0 +1,19 @@
+{
+ "format": "lunelle-kit/1",
+ "about": "Drums for ghz",
+ "pieces": [
+  {
+   "piece": "kick",
+   "patch": "ghz/drum-kick"
+  },
+  {
+   "piece": "snare",
+   "patch": "ghz/drum-snare"
+  },
+  {
+   "piece": "hat-closed",
+   "patch": "ghz/drum-hat-closed",
+   "gainDb": -9
+  }
+ ]
+}

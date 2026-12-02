@@ -20,7 +20,7 @@ or publish it once, as a native AOT executable, and run that:
 |---|---|
 | `score <refsDir> <piece> <candidate.wav \| patch.json> <outPrefix>` | Scores one candidate. Writes `outPrefix.json` (scores and the picture's data), `.console.wav` and `.clean.wav`. A patch is rendered first, to `<name>.wav` beside it. |
 | `rescore <analysisDir> <set>` | Scores every candidate in `drum-scores/<set>` again, with the current measures. |
-| `fit <refsDir> <piece> <kick\|tom\|snare> <outDir> [--gens n] [--pop n] [--seed n]` | Fits a template by differential evolution. Writes `<piece>.patch.json`, `.fit.json`, `.wav` and its score `vs-<piece>.*`. |
+| `fit <refsDir> <piece> <template> <outDir> [--gens n] [--pop n] [--seed n]` (template: `kick`, `tom`, `snare` or `snare-thud`) | Fits a template by differential evolution. Writes `<piece>.patch.json`, `.fit.json`, `.wav` and its score `vs-<piece>.*`. |
 | `page <analysisDir> <set[=label]> ...` | Writes `drum-refs/listen.html`: each reference beside each set, with its pictures. |
 
 Each hit is scored clean and after a console-style degrade: held at the sample's rate, 8-bit. Its measures are:

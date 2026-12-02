@@ -1,0 +1,17 @@
+{
+ "format": "lunelle-patch/2",
+ "about": "A PSG square wave, its volume envelope the driver's tone 01",
+ "operators": [
+  {
+   "name": "square",
+   "kind": "pulse",
+   "envelope": "adsr 0.002 2.55 0.2 0.05 steady",
+   "level": 0.5
+  }
+ ],
+ "out": [
+  {
+   "op": "square"
+  }
+ ]
+}

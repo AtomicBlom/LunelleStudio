@@ -1,0 +1,1925 @@
+{
+ "format": "lunelle-song/3",
+ "about": "A sound-alike after Emerald Hill: its tempo, chords, drums, voices, registers and textures (the tune doubled an octave down, the held chords, the canon in B), with a new tune, bass and counter-lines throughout. Speed drops the drums to half-time under 0.25, turns the hats up with it and adds arpeggios past 0.75. Underwater muffles every voice through the submerge macro and moves to the lagoon (C without drums) at the section's end. Act 2 is a storm rolling in over the coast. The drums take their own fill or a second, shuffled",
+ "tempo": 138.87,
+ "scale": "A minor",
+ "voices": 48,
+ "tracks": [
+  {
+   "name": "drums",
+   "kit": "ehz-drums",
+   "level": -3
+  },
+  {
+   "name": "hats",
+   "kit": "ehz-drums",
+   "level": -10
+  },
+  {
+   "name": "FM1 bass",
+   "patch": "ehz/fm-07",
+   "level": -18.0,
+   "octave": 2,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "FM4 mid b",
+   "patch": "ehz/fm-03",
+   "level": -28.5,
+   "octave": 4,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "FM5 mid b",
+   "patch": "fm5-mid-b",
+   "level": -29.2,
+   "octave": 4,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "FM5 high d",
+   "patch": "fm5-high-d",
+   "level": -30.8,
+   "pan": -0.6,
+   "octave": 4,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "FM2 high d",
+   "patch": "ehz/fm-05",
+   "level": -24.0,
+   "octave": 4,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "FM2 high c",
+   "patch": "fm2-high-c",
+   "level": -21.8,
+   "octave": 4,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "FM3 high c",
+   "patch": "ehz/fm-04",
+   "level": -29.2,
+   "pan": -0.6,
+   "octave": 4,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "FM4 high a",
+   "patch": "ehz/fm-02",
+   "level": -28.5,
+   "octave": 4,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "FM3 high d",
+   "patch": "ehz/fm-06",
+   "level": -24.0,
+   "pan": -0.6,
+   "octave": 4,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "FM2 high e",
+   "patch": "ehz/fm-06",
+   "level": -21.8,
+   "octave": 5,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "FM4 high c",
+   "patch": "fm4-high-c",
+   "level": -28.5,
+   "octave": 5,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "FM5 high c",
+   "patch": "fm5-high-c",
+   "level": -26.2,
+   "pan": -0.6,
+   "octave": 5,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "PSG2 high c",
+   "patch": "ehz/psg-0b",
+   "level": -20.0,
+   "octave": 5,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "FM5 high a",
+   "patch": "ehz/fm-00",
+   "level": -29.2,
+   "octave": 5,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "FM3 high b",
+   "patch": "ehz/fm-03",
+   "level": -24.0,
+   "pan": -0.6,
+   "octave": 5,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "FM2 high a",
+   "patch": "ehz/fm-00",
+   "level": -28.5,
+   "octave": 5,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "FM2 high b",
+   "patch": "ehz/fm-03",
+   "level": -24.0,
+   "octave": 5,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "PSG2 high b",
+   "patch": "ehz/psg-02",
+   "level": -23.0,
+   "octave": 5,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "FM3 high a",
+   "patch": "ehz/fm-00",
+   "level": -22.5,
+   "pan": 0.6,
+   "octave": 5,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "PSG2 high a",
+   "patch": "ehz/psg-00",
+   "level": -16.0,
+   "octave": 5,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "PSG1 high c",
+   "patch": "ehz/psg-0b",
+   "level": -18.0,
+   "octave": 6,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "PSG1 high b",
+   "patch": "ehz/psg-08",
+   "level": -15.3,
+   "octave": 6,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "PSG1 high a",
+   "patch": "ehz/psg-02",
+   "level": -23.0,
+   "octave": 6,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "arps",
+   "patch": "ehz/psg-0b",
+   "level": -22,
+   "octave": 4,
+   "pan": -0.3,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "harmony",
+   "patch": "jade-harmony",
+   "level": -28,
+   "octave": 5,
+   "pan": 0.5,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  }
+ ],
+ "sections": [
+  {
+   "name": "intro",
+   "bars": 2,
+   "chords": "III | I bIIM",
+   "parts": [
+    {
+     "track": "drums",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x..x .... ...x .... | x... .... ..x. ....",
+      "tom-floor": ".... .... .... .... | ...x .... .... x.x.",
+      "tom-mid": ".... .... .... .... | .x.. x.x. x... .x.."
+     }
+    },
+    {
+     "track": "FM1 bass",
+     "line": "sixteenths",
+     "notes": "3, - - 5, - - - - - - - - - 3, 5, 7, | 1, - 1 1 1, - 1 1 #1, - #1 #1 #1, - #1 #1"
+    },
+    {
+     "track": "FM2 high b",
+     "line": "sixteenths",
+     "notes": "4, - . 5, - - - - - - - - - - - - | 3, - - - - - - - 4, - - - - - - -"
+    },
+    {
+     "track": "FM3 high b",
+     "line": "sixteenths",
+     "notes": "6, - . 7, - - - - - - - - - - - - | 5, - - - - - - - 6, - - - - - - -"
+    },
+    {
+     "track": "FM4 mid b",
+     "line": "sixteenths",
+     "notes": "6, - . 7, - - - - - - - - - - - - | 5, - - - - - - - 6, - - - - - - -"
+    },
+    {
+     "track": "FM5 high a",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . 3, 5, 7, 3 5 7 5 3 | 1, #3, 5, 1 #3 5 #3 1 #1, 4, 6, #1 4 6 4 #1"
+    },
+    {
+     "track": "hats",
+     "beat": "sixteenths",
+     "rows": {
+      "hat-closed": "..x. ..x. ..x. ..x. | .... .... .... ...."
+     },
+     "level": "zone/speed"
+    }
+   ],
+   "exits": [
+    {
+     "when": "zone/act is Act2",
+     "then": "A act 2"
+    },
+    {
+     "then": "A"
+    }
+   ]
+  },
+  {
+   "name": "A",
+   "bars": 8,
+   "chords": "III | IVM | bIIM | I",
+   "parts": [
+    {
+     "track": "drums",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x... .... x... ....",
+      "snare": ".... x... .... x..."
+     },
+     "endWith": {
+      "beat": "sixteenths",
+      "rows": {
+       "kick": "x... .... x... ....",
+       "snare": ".... x... ..x. ..xx"
+      }
+     },
+     "name": "groove",
+     "when": "zone/speed > 0.25 and fill is 1"
+    },
+    {
+     "track": "drums",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x... .... x... ....",
+      "snare": ".... x... .... x..."
+     },
+     "endWith": {
+      "beat": "sixteenths",
+      "rows": {
+       "kick": "x... .... x... ....",
+       "snare": ".... x... .... ....",
+       "tom-mid": ".... .... xx.. ....",
+       "tom-floor": ".... .... ..x. xxx."
+      }
+     },
+     "name": "groove, second fill",
+     "when": "zone/speed > 0.25 and fill is 2"
+    },
+    {
+     "track": "drums",
+     "name": "half-time",
+     "when": "not zone/speed > 0.25",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x... .... .... ..x.",
+      "snare": ".... .... x... ...."
+     }
+    },
+    {
+     "track": "FM1 bass",
+     "line": "sixteenths",
+     "notes": "3, - 3 . 7, - 3 - 5 - - 3 - 5, 7, 3 | 4, - 4 . 1 - 4 - #6 - - 4 . 1 #6, 4, | #1, - #1 . 4 - #1 - 6 - - 4 - #1 4, 6, | 1, - 1 1, 7,, - 7, 7,, 6,, - 6, 6,, 5,, - 5, 5,,"
+    },
+    {
+     "track": "FM2 high b",
+     "line": "sixteenths",
+     "notes": ". . 3 . 5 . 3 . 7, . 7, . 1 3 . . | . . #6, - - - 1 . 2 2 . 1 - . . . | . . . . . 4 6 4 #1 . 4 . 6 4 . 5 | - - - - - - - - - - - - . . . . | . . 3 . 5 . 3 . 7, . 7, . 1 3 . . | . . #6, - - - 1 - 2 - . 1 - . . . | . . . . . 4 6 4 #1 . 4 . 6 4 . 5 | - - - - - - - - - - - - . . . ."
+    },
+    {
+     "track": "FM3 high b",
+     "line": "sixteenths",
+     "notes": ". . 3, . 5, . 3, . 7,, . 7,, . 1, 3, . . | . . #6,, - - - 1, . 2, 2, . 1, - . . . | . . . . . 4, 6, 4, #1, . 4, . 6, 4, . 5, | - - - - - - - - - - - - . . . . | . . 3, . 5, . 3, . 7,, . 7,, . 1, 3, . . | . . #6,, - - - 1, - 2, - . 1, - . . . | . . . . . 4, 6, 4, #1, . 4, . 6, 4, . 5, | - - - - - - - - - - - - . . . ."
+    },
+    {
+     "track": "FM4 high c",
+     "line": "sixteenths",
+     "notes": "5, - - - - - - - - - - - - - - - | #6, - - - - - - - - - - - - - - - | 4, - - - - - - - - - - - - - - - | 3, - - - - - - - - - - - - - - -"
+    },
+    {
+     "track": "FM5 mid b",
+     "line": "sixteenths",
+     "notes": "7, - - - - - - - - - - - - - - - | 1 - - - - - - - - - - - - - - - | 6, - - - - - - - - - - - - - - - | 5, - - - - - - - - - - - - - - -"
+    },
+    {
+     "track": "PSG1 high c",
+     "line": "sixteenths",
+     "notes": "7, - - - - - - - - - - - - - - - | 1 - - - - - - - - - - - - - - - | 6, - - - - - - - - - - - - - - - | 5, - - - - - - - - - - - - - - -"
+    },
+    {
+     "track": "PSG2 high c",
+     "line": "sixteenths",
+     "notes": "5, - - - - - - - - - - - - - - - | #6, - - - - - - - - - - - - - - - | 4, - - - - - - - - - - - - - - - | 3, - - - - - - - - - - - - - - -"
+    },
+    {
+     "track": "hats",
+     "endWith": {
+      "beat": "sixteenths",
+      "rows": {
+       "hat-closed": "x.xx x.xx x.xx x.x."
+      }
+     },
+     "beat": "sixteenths",
+     "rows": {
+      "hat-closed": "x.xx x.xx x.xx x.xx"
+     },
+     "level": "zone/speed"
+    },
+    {
+     "track": "arps",
+     "line": "sixteenths",
+     "notes": "1 3 5 1' 5 3 1 3 5 1' 3' 1' 5 3 5 3",
+     "overChords": true,
+     "when": "zone/speed > 0.75"
+    }
+   ],
+   "exits": [
+    {
+     "when": "zone/underwater > 0.5",
+     "then": "lagoon"
+    },
+    {
+     "when": "zone/act is Act2",
+     "then": "B act 2"
+    },
+    {
+     "then": "B"
+    }
+   ]
+  },
+  {
+   "name": "B",
+   "bars": 8,
+   "chords": "III | IVM | bIIM | I",
+   "parts": [
+    {
+     "track": "drums",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... ....",
+      "snare": ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... ..x. ..x."
+     },
+     "endWith": {
+      "beat": "sixteenths",
+      "rows": {
+       "kick": "x... .... x... ....",
+       "snare": ".... x... .... x.xx"
+      }
+     },
+     "name": "groove",
+     "when": "zone/speed > 0.25 and fill is 1"
+    },
+    {
+     "track": "drums",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... ....",
+      "snare": ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... ..x. ..x."
+     },
+     "endWith": {
+      "beat": "sixteenths",
+      "rows": {
+       "kick": "x... .... x... ....",
+       "snare": ".... x... x.x. ....",
+       "tom-mid": ".... .... .... xx..",
+       "tom-floor": ".... .... .... ..xx"
+      }
+     },
+     "name": "groove, second fill",
+     "when": "zone/speed > 0.25 and fill is 2"
+    },
+    {
+     "track": "drums",
+     "name": "half-time",
+     "when": "not zone/speed > 0.25",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x... .... .... ..x.",
+      "snare": ".... .... x... ...."
+     }
+    },
+    {
+     "track": "FM1 bass",
+     "line": "sixteenths",
+     "notes": "3, - 3 . 7, - 3 - 5 - - 3 - 5, 7, 3 | 4, - 4 . 1 - 4 - #6 - - 4 . 1 #6, 4, | #1, - #1 . 4 - #1 - 6 - - 4 - #1 4, 6, | 1, - 1 1, 7,, - 7, 7,, 6,, - 6, 6,, 5,, - 5, 5,,"
+    },
+    {
+     "track": "FM2 high c",
+     "line": "sixteenths",
+     "notes": ". . 3 . 3 - 5 . 7 . 7 - 1' - 7 - | #6 - 1' - - - 4 - - - - - - - - - | . . 4 . 4 - 6 - #1' - 6 - 4 6 - - | 5 - - - - - - - - - - - - - - - | . . 3 - - - 5 - 7 . 7 - 1' - 7 - | #6 - 1' - - - 4 - - - - - - - - - | . . 4 . 4 - 6 - #1' - 6 - 4 6 - 5 | - - - - - - - - - - - - - - - -"
+    },
+    {
+     "track": "FM3 high c",
+     "line": "sixteenths",
+     "notes": ". . . . . . . 3 . 3 - 5 . 7 . 7 | - 1' - 7 - #6 - 1' - - - 4 - - - - | - - - - - . . 4 . 4 - 6 - #1' - 6 | - 4 6 - - 5 - - - - - - - - - - | - - - - - . . 3 - - - 5 - 7 . 7 | - 1' - 7 - #6 - 1' - - - 4 - - - - | - - - - - . . 4 . 4 - 6 - #1' - 6 | - 4 6 - 5 - - - - - - - - - - -"
+    },
+    {
+     "track": "FM3 high d",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . 5 3 . 3 1 - 2 -",
+     "endWith": {
+      "line": "sixteenths",
+      "notes": ". . 5 - 4 . 3 . 2 - - 1 . . . ."
+     }
+    },
+    {
+     "track": "FM4 high c",
+     "line": "sixteenths",
+     "notes": "5, - - - - - - - - - - - - - - - | #6, - - - - - - - - - - - - - - - | 4, - - - - - - - - - - - - - - - | 3, - - - - - - - - - - - - - - -"
+    },
+    {
+     "track": "FM5 mid b",
+     "line": "sixteenths",
+     "notes": "7, - - - - - - - - - - - - - - - | 1 - - - - - - - - - - - - - - - | 6, - - - - - - - - - - - - - - - | 5, - - - - - - - - - - - - - - -"
+    },
+    {
+     "track": "PSG1 high c",
+     "line": "sixteenths",
+     "notes": "7, - - - - - - - - - - - - - - - | 1 - - - - - - - - - - - - - - - | 6, - - - - - - - - - - - - - - - | 5, - - - - - - - - - - - - - - -"
+    },
+    {
+     "track": "PSG2 high c",
+     "line": "sixteenths",
+     "notes": "5, - - - - - - - - - - - - - - - | #6, - - - - - - - - - - - - - - - | 4, - - - - - - - - - - - - - - - | 3, - - - - - - - - - - - - - - -"
+    },
+    {
+     "track": "hats",
+     "beat": "sixteenths",
+     "rows": {
+      "hat-closed": "x.xx x.xx x.xx x.xx"
+     },
+     "level": "zone/speed"
+    },
+    {
+     "track": "arps",
+     "line": "sixteenths",
+     "notes": "1 3 5 1' 5 3 1 3 5 1' 3' 1' 5 3 5 3",
+     "overChords": true,
+     "when": "zone/speed > 0.75"
+    }
+   ],
+   "exits": [
+    {
+     "when": "zone/underwater > 0.5",
+     "then": "lagoon"
+    },
+    {
+     "when": "zone/act is Act2",
+     "then": "C act 2"
+    },
+    {
+     "then": "C"
+    }
+   ]
+  },
+  {
+   "name": "C",
+   "bars": 8,
+   "chords": "VI | II | II bIdim | I | VI | II | I | I",
+   "parts": [
+    {
+     "track": "drums",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... .... .... | x... .... x... ....",
+      "snare": ".... x... .... x... | .... x... ..x. x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... ..x. x... | ...x .... .... x... | .... x... .... ....",
+      "tom-floor": ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..x. x.xx",
+      "tom-mid": ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .x.x ..x. .... ...."
+     },
+     "name": "groove",
+     "when": "zone/speed > 0.25 and fill is 1"
+    },
+    {
+     "track": "drums",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... .... .... | x... .... x... ....",
+      "snare": ".... x... .... x... | .... x... ..x. x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... ..x. x... | ...x .... .... x... | .... x... .... ....",
+      "tom-floor": ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..x. x.xx",
+      "tom-mid": ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .x.x ..x. .... ...."
+     },
+     "name": "groove, second fill",
+     "when": "zone/speed > 0.25 and fill is 2",
+     "endWith": {
+      "beat": "sixteenths",
+      "rows": {
+       "kick": "x... .... x... ....",
+       "snare": "x.x. x.x. .... ....",
+       "tom-mid": ".... .... xxxx ....",
+       "tom-floor": ".... .... .... xxXX"
+      }
+     }
+    },
+    {
+     "track": "drums",
+     "name": "half-time",
+     "when": "not zone/speed > 0.25",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x... .... .... ..x.",
+      "snare": ".... .... x... ...."
+     }
+    },
+    {
+     "track": "FM1 bass",
+     "line": "sixteenths",
+     "notes": "6, - 6 - 1 - 3 - 6, - 6 - 1 - 3 - | 5, - 5 - 7, - 2 - 5, - 5 - 7, - 2 - | 5, - 5 - 7, - 2 - #5, - #5, - 7, - 2 - | 1, - 1 - #3, - 5, - 1, - 1 - 5, - #3, - | 6, - 6 - 1 - 3 - 6, - 6 - 1 - 3 - | 5, - 5 - 7, - 2 - 5, - 5 - 7, - 2 - | 5,, 5,, . 1, - - - - - - - - - - - - | 1, 1, - 1, 7,, - 6,, - 5,, - 6,, - 7,, 1, - -"
+    },
+    {
+     "track": "FM2 high a",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . .",
+     "endWith": {
+      "line": "sixteenths",
+      "notes": "1, #3, 5, 1 #3 5 1' #3' 5' #3' 1' 5 #3 1 5, #3,"
+     }
+    },
+    {
+     "track": "FM2 high d",
+     "line": "sixteenths",
+     "notes": ". . . . 1 - - - 7, - - - 6, - - - | 5, - - - 6, - - - 7, - - - 2 - - - | . . . . 2 - - - 1 - - - 7, - - - | 1 - - - #3 - - - 5 - - - #3 - - - | . . . . 1 - - - 7, - - - 6, - - - | 5, - - - 6, - - - 7, - - - 2 - - - | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "FM2 high e",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | #3, #3, . 5, - - - - - - - - - - - - | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "FM3 high a",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . 4 . 3 1 - - - - | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "FM3 high b",
+     "line": "sixteenths",
+     "notes": "1' - - - 6 - - - 5 - . . 3 - 5 - | 4 - 5 - 4 - 2 - . . . . . . . . | . . . . 7, - 2 - 4 - 5 - 4 - 2 - | #3 - - - 1 - - - . . . . . . . . | 1' - - - 6 - - - 5 - . . 3 - 5 - | 4 - 5 - 4 - 2 - . . . . . . . . | 5 4 . #3 - - - - - - - - - - - - | - - - - - - - - - - - . . . . ."
+    },
+    {
+     "track": "FM4 high a",
+     "line": "sixteenths",
+     "notes": "3 - - - 3 - - - 3 - - - 3 - - - | 2 - - - 2 - - - 2 - - - 2 - - - | 2 - - - 2 - - - 2 - - - 2 - - - | 3 - - - 3 - - - 3 - - - 3 - - - | 3 - - - 3 - - - 3 - - - 3 - - - | 2 - - - 2 - - - 2 - - - 2 - - - | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "FM4 mid b",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | 1, . . #3, - - - - - - - - - - - - | - - - - - - - - - - - . . . . ."
+    },
+    {
+     "track": "FM5 high c",
+     "line": "sixteenths",
+     "notes": "5, - - - 5, - - - 5, - - - 5, - - - | 4, - - - 4, - - - 4, - - - 4, - - - | 4, - - - 4, - - - 4, - - - 4, - - - | 5, - - - 5, - - - 5, - - - 5, - - - | 5, - - - 5, - - - 5, - - - 5, - - - | 4, - - - 4, - - - 4, - - - 4, - - - | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "FM5 high d",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | 5, . . 1 - - - - - - - - - - - - | - - - - - - - - - - - . . . . ."
+    },
+    {
+     "track": "PSG1 high a",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . . . . . . 4 . 4 | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "PSG1 high b",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . 4 . 3 1 - . . . | . . . . . . . . . . . . . . . . | 5, . 5, - - - 3, - . . . . . . . .",
+     "endWith": {
+      "line": "sixteenths",
+      "notes": ". . . . . . . . . . . . . . . ."
+     }
+    },
+    {
+     "track": "PSG2 high a",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . 4 . 3 1 - . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "PSG2 high b",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . . . . . . 4 . 4 | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "hats",
+     "endWith": {
+      "beat": "sixteenths",
+      "rows": {
+       "hat-closed": "x... x... x... x..."
+      }
+     },
+     "beat": "sixteenths",
+     "rows": {
+      "hat-closed": "x.xx x.xx x.xx x.xx"
+     },
+     "level": "zone/speed"
+    }
+   ],
+   "exits": [
+    {
+     "when": "zone/underwater > 0.5",
+     "then": "lagoon"
+    },
+    {
+     "when": "zone/act is Act2",
+     "then": "A act 2"
+    },
+    {
+     "then": "A"
+    }
+   ]
+  },
+  {
+   "name": "A act 2",
+   "bars": 8,
+   "chords": "III | IV | bIIM | I",
+   "parts": [
+    {
+     "track": "drums",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x..x ..x. x..x ..x.",
+      "snare": ".... x... .... x.x.",
+      "tom-mid": ".... .... .... ....",
+      "tom-floor": ".... .... .... ...."
+     },
+     "endWith": {
+      "beat": "sixteenths",
+      "rows": {
+       "kick": "x... .... x... ....",
+       "snare": ".... x... ..x. ..xx"
+      }
+     },
+     "name": "groove",
+     "when": "zone/speed > 0.25 and fill is 1"
+    },
+    {
+     "track": "drums",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x..x ..x. x..x ..x.",
+      "snare": ".... x... .... x.x.",
+      "tom-mid": ".... .... .... ....",
+      "tom-floor": ".... .... .... ...."
+     },
+     "endWith": {
+      "beat": "sixteenths",
+      "rows": {
+       "kick": "x... .... x... ....",
+       "snare": ".... x... .... ....",
+       "tom-mid": ".... .... xx.. ....",
+       "tom-floor": ".... .... ..x. xxx."
+      }
+     },
+     "name": "groove, second fill",
+     "when": "zone/speed > 0.25 and fill is 2"
+    },
+    {
+     "track": "drums",
+     "name": "half-time",
+     "when": "not zone/speed > 0.25",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x... .... .... ..x.",
+      "snare": ".... .... x... ...."
+     }
+    },
+    {
+     "track": "FM1 bass",
+     "line": "sixteenths",
+     "notes": "3, - 3 . 7, - 3 - 5 - - 3 - 5, 7, 3 | 4, - 4 . 1 - 4 - 6 - - 4 . 1 6, 4, | #1, - #1 . 4 - #1 - 6 - - 4 - #1 4, 6, | 1, - 1 1, 7,, - 7, 7,, 6,, - 6, 6,, 5,, - 5, 5,,"
+    },
+    {
+     "track": "FM2 high b",
+     "line": "sixteenths",
+     "notes": ". . 3 . 5 . 3 . 7, . 7, . 1 3 . . | . . 6, - - - 1 . 2 2 . 1 - . . . | . . . . . 4 6 4 #1 . 4 . 6 4 . 5 | - - - - - - - - - - - - . . . . | . . 3 . 5 . 3 . 7, . 7, . 1 3 . . | . . 6, - - - 1 - 2 - . 1 - . . . | . . . . . 4 6 4 #1 . 4 . 6 4 . 5 | - - - - - - - - - - - - . . . ."
+    },
+    {
+     "track": "FM3 high b",
+     "line": "sixteenths",
+     "notes": ". . 3, . 5, . 3, . 7,, . 7,, . 1, 3, . . | . . 6,, - - - 1, . 2, 2, . 1, - . . . | . . . . . 4, 6, 4, #1, . 4, . 6, 4, . 5, | - - - - - - - - - - - - . . . . | . . 3, . 5, . 3, . 7,, . 7,, . 1, 3, . . | . . 6,, - - - 1, - 2, - . 1, - . . . | . . . . . 4, 6, 4, #1, . 4, . 6, 4, . 5, | - - - - - - - - - - - - . . . ."
+    },
+    {
+     "track": "FM4 high c",
+     "line": "sixteenths",
+     "notes": "5, - - - - - - - - - - - - - - - | 6, - - - - - - - - - - - - - - - | 4, - - - - - - - - - - - - - - - | 3, - - - - - - - - - - - - - - -"
+    },
+    {
+     "track": "FM5 mid b",
+     "line": "sixteenths",
+     "notes": "7, - - - - - - - - - - - - - - - | 1 - - - - - - - - - - - - - - - | 6, - - - - - - - - - - - - - - - | 5, - - - - - - - - - - - - - - -"
+    },
+    {
+     "track": "PSG1 high c",
+     "line": "sixteenths",
+     "notes": "7, - - - - - - - - - - - - - - - | 1 - - - - - - - - - - - - - - - | 6, - - - - - - - - - - - - - - - | 5, - - - - - - - - - - - - - - -"
+    },
+    {
+     "track": "PSG2 high c",
+     "line": "sixteenths",
+     "notes": "5, - - - - - - - - - - - - - - - | 6, - - - - - - - - - - - - - - - | 4, - - - - - - - - - - - - - - - | 3, - - - - - - - - - - - - - - -"
+    },
+    {
+     "track": "hats",
+     "beat": "sixteenths",
+     "rows": {
+      "hat-closed": "xoxo xoxo xoxo xoxo"
+     },
+     "level": "zone/speed"
+    },
+    {
+     "track": "arps",
+     "line": "sixteenths",
+     "notes": "1 3 5 1' 5 3 1 3 5 1' 3' 1' 5 3 5 3",
+     "overChords": true
+    },
+    {
+     "track": "harmony",
+     "name": "FM2 high b harmonised",
+     "line": "sixteenths",
+     "notes": ". . 1 . 3 . 1 . 5, . 5, . 6, 1 . . | . . 4, - - - 6, . 7, 7, . 6, - . . . | . . . . . 2 4 2 6, . 2 . 4 2 . 3 | - - - - - - - - - - - - . . . . | . . 1 . 3 . 1 . 5, . 5, . 6, 1 . . | . . 4, - - - 6, - 7, - . 6, - . . . | . . . . . 2 4 2 6, . 2 . 4 2 . 3 | - - - - - - - - - - - - . . . ."
+    }
+   ],
+   "exits": [
+    {
+     "when": "zone/underwater > 0.5",
+     "then": "lagoon"
+    },
+    {
+     "when": "zone/act is Act1",
+     "then": "B"
+    },
+    {
+     "then": "B act 2"
+    }
+   ],
+   "about": "Act 2, a storm rolls in over the coast: the same tune with its chords and sharps gone to minor, the drums driving under rolling toms, sixteenth hats and arpeggios running throughout like rain. "
+  },
+  {
+   "name": "B act 2",
+   "bars": 8,
+   "chords": "III | IV | bIIM | I",
+   "parts": [
+    {
+     "track": "drums",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x..x ..x. x..x ..x.",
+      "snare": ".... x... .... x.x.",
+      "tom-mid": ".... .... .... ....",
+      "tom-floor": ".... .... .... ...."
+     },
+     "endWith": {
+      "beat": "sixteenths",
+      "rows": {
+       "kick": "x... .... x... ....",
+       "snare": ".... x... .... x.xx"
+      }
+     },
+     "name": "groove",
+     "when": "zone/speed > 0.25 and fill is 1"
+    },
+    {
+     "track": "drums",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x..x ..x. x..x ..x.",
+      "snare": ".... x... .... x.x.",
+      "tom-mid": ".... .... .... ....",
+      "tom-floor": ".... .... .... ...."
+     },
+     "endWith": {
+      "beat": "sixteenths",
+      "rows": {
+       "kick": "x... .... x... ....",
+       "snare": ".... x... x.x. ....",
+       "tom-mid": ".... .... .... xx..",
+       "tom-floor": ".... .... .... ..xx"
+      }
+     },
+     "name": "groove, second fill",
+     "when": "zone/speed > 0.25 and fill is 2"
+    },
+    {
+     "track": "drums",
+     "name": "half-time",
+     "when": "not zone/speed > 0.25",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x... .... .... ..x.",
+      "snare": ".... .... x... ...."
+     }
+    },
+    {
+     "track": "FM1 bass",
+     "line": "sixteenths",
+     "notes": "3, - 3 . 7, - 3 - 5 - - 3 - 5, 7, 3 | 4, - 4 . 1 - 4 - 6 - - 4 . 1 6, 4, | #1, - #1 . 4 - #1 - 6 - - 4 - #1 4, 6, | 1, - 1 1, 7,, - 7, 7,, 6,, - 6, 6,, 5,, - 5, 5,,"
+    },
+    {
+     "track": "FM2 high c",
+     "line": "sixteenths",
+     "notes": ". . 3 . 3 - 5 . 7 . 7 - 1' - 7 - | 6 - 1' - - - 4 - - - - - - - - - | . . 4 . 4 - 6 - #1' - 6 - 4 6 - - | 5 - - - - - - - - - - - - - - - | . . 3 - - - 5 - 7 . 7 - 1' - 7 - | 6 - 1' - - - 4 - - - - - - - - - | . . 4 . 4 - 6 - #1' - 6 - 4 6 - 5 | - - - - - - - - - - - - - - - -"
+    },
+    {
+     "track": "FM3 high c",
+     "line": "sixteenths",
+     "notes": ". . . . . . . 3 . 3 - 5 . 7 . 7 | - 1' - 7 - 6 - 1' - - - 4 - - - - | - - - - - . . 4 . 4 - 6 - #1' - 6 | - 4 6 - - 5 - - - - - - - - - - | - - - - - . . 3 - - - 5 - 7 . 7 | - 1' - 7 - 6 - 1' - - - 4 - - - - | - - - - - . . 4 . 4 - 6 - #1' - 6 | - 4 6 - 5 - - - - - - - - - - -"
+    },
+    {
+     "track": "FM3 high d",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . 5 3 . 3 1 - 2 -",
+     "endWith": {
+      "line": "sixteenths",
+      "notes": ". . 5 - 4 . 3 . 2 - - 1 . . . ."
+     }
+    },
+    {
+     "track": "FM4 high c",
+     "line": "sixteenths",
+     "notes": "5, - - - - - - - - - - - - - - - | 6, - - - - - - - - - - - - - - - | 4, - - - - - - - - - - - - - - - | 3, - - - - - - - - - - - - - - -"
+    },
+    {
+     "track": "FM5 mid b",
+     "line": "sixteenths",
+     "notes": "7, - - - - - - - - - - - - - - - | 1 - - - - - - - - - - - - - - - | 6, - - - - - - - - - - - - - - - | 5, - - - - - - - - - - - - - - -"
+    },
+    {
+     "track": "PSG1 high c",
+     "line": "sixteenths",
+     "notes": "7, - - - - - - - - - - - - - - - | 1 - - - - - - - - - - - - - - - | 6, - - - - - - - - - - - - - - - | 5, - - - - - - - - - - - - - - -"
+    },
+    {
+     "track": "PSG2 high c",
+     "line": "sixteenths",
+     "notes": "5, - - - - - - - - - - - - - - - | 6, - - - - - - - - - - - - - - - | 4, - - - - - - - - - - - - - - - | 3, - - - - - - - - - - - - - - -"
+    },
+    {
+     "track": "hats",
+     "beat": "sixteenths",
+     "rows": {
+      "hat-closed": "xoxo xoxo xoxo xoxo"
+     },
+     "level": "zone/speed"
+    },
+    {
+     "track": "arps",
+     "line": "sixteenths",
+     "notes": "1 3 5 1' 5 3 1 3 5 1' 3' 1' 5 3 5 3",
+     "overChords": true
+    },
+    {
+     "track": "harmony",
+     "name": "FM2 high c harmonised",
+     "line": "sixteenths",
+     "notes": ". . 1 . 1 - 3 . 5 . 5 - 6 - 5 - | 4 - 6 - - - 2 - - - - - - - - - | . . 2 . 2 - 4 - 6 - 4 - 2 4 - - | 3 - - - - - - - - - - - - - - - | . . 1 - - - 3 - 5 . 5 - 6 - 5 - | 4 - 6 - - - 2 - - - - - - - - - | . . 2 . 2 - 4 - 6 - 4 - 2 4 - 3 | - - - - - - - - - - - - - - - -",
+     "octave": -1
+    }
+   ],
+   "exits": [
+    {
+     "when": "zone/underwater > 0.5",
+     "then": "lagoon"
+    },
+    {
+     "when": "zone/act is Act1",
+     "then": "C"
+    },
+    {
+     "then": "C act 2"
+    }
+   ],
+   "about": "Act 2, a storm rolls in over the coast: the same tune with its chords and sharps gone to minor, the drums driving under rolling toms, sixteenth hats and arpeggios running throughout like rain. "
+  },
+  {
+   "name": "C act 2",
+   "bars": 8,
+   "chords": "VI | II | II bIdim | I | VI | II | I | I",
+   "parts": [
+    {
+     "track": "drums",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x..x ..x. x..x ..x.",
+      "snare": ".... x... .... x.x.",
+      "tom-mid": ".... .... .... ....",
+      "tom-floor": ".... .... .... ...."
+     },
+     "name": "groove",
+     "when": "zone/speed > 0.25 and fill is 1"
+    },
+    {
+     "track": "drums",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x..x ..x. x..x ..x.",
+      "snare": ".... x... .... x.x.",
+      "tom-mid": ".... .... .... ....",
+      "tom-floor": ".... .... .... ...."
+     },
+     "name": "groove, second fill",
+     "when": "zone/speed > 0.25 and fill is 2",
+     "endWith": {
+      "beat": "sixteenths",
+      "rows": {
+       "kick": "x... .... x... ....",
+       "snare": "x.x. x.x. .... ....",
+       "tom-mid": ".... .... xxxx ....",
+       "tom-floor": ".... .... .... xxXX"
+      }
+     }
+    },
+    {
+     "track": "drums",
+     "name": "half-time",
+     "when": "not zone/speed > 0.25",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x... .... .... ..x.",
+      "snare": ".... .... x... ...."
+     }
+    },
+    {
+     "track": "FM1 bass",
+     "line": "sixteenths",
+     "notes": "6, - 6 - 1 - 3 - 6, - 6 - 1 - 3 - | 5, - 5 - 7, - 2 - 5, - 5 - 7, - 2 - | 5, - 5 - 7, - 2 - 5, - 5, - 7, - 2 - | 1, - 1 - 3, - 5, - 1, - 1 - 5, - 3, - | 6, - 6 - 1 - 3 - 6, - 6 - 1 - 3 - | 5, - 5 - 7, - 2 - 5, - 5 - 7, - 2 - | 5,, 5,, . 1, - - - - - - - - - - - - | 1, 1, - 1, 7,, - 6,, - 5,, - 6,, - 7,, 1, - -"
+    },
+    {
+     "track": "FM2 high a",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . .",
+     "endWith": {
+      "line": "sixteenths",
+      "notes": "1, 3, 5, 1 3 5 1' 3' 5' 3' 1' 5 3 1 5, 3,"
+     }
+    },
+    {
+     "track": "FM2 high d",
+     "line": "sixteenths",
+     "notes": ". . . . 1 - - - 7, - - - 6, - - - | 5, - - - 6, - - - 7, - - - 2 - - - | . . . . 2 - - - 1 - - - 7, - - - | 1 - - - 3 - - - 5 - - - 3 - - - | . . . . 1 - - - 7, - - - 6, - - - | 5, - - - 6, - - - 7, - - - 2 - - - | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "FM2 high e",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | 3, 3, . 5, - - - - - - - - - - - - | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "FM3 high a",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . 4 . 3 1 - - - - | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "FM3 high b",
+     "line": "sixteenths",
+     "notes": "1' - - - 6 - - - 5 - . . 3 - 5 - | 4 - 5 - 4 - 2 - . . . . . . . . | . . . . 7, - 2 - 4 - 5 - 4 - 2 - | 3 - - - 1 - - - . . . . . . . . | 1' - - - 6 - - - 5 - . . 3 - 5 - | 4 - 5 - 4 - 2 - . . . . . . . . | 5 4 . 3 - - - - - - - - - - - - | - - - - - - - - - - - . . . . ."
+    },
+    {
+     "track": "FM4 high a",
+     "line": "sixteenths",
+     "notes": "3 - - - 3 - - - 3 - - - 3 - - - | 2 - - - 2 - - - 2 - - - 2 - - - | 2 - - - 2 - - - 2 - - - 2 - - - | 3 - - - 3 - - - 3 - - - 3 - - - | 3 - - - 3 - - - 3 - - - 3 - - - | 2 - - - 2 - - - 2 - - - 2 - - - | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "FM4 mid b",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | 1, . . 3, - - - - - - - - - - - - | - - - - - - - - - - - . . . . ."
+    },
+    {
+     "track": "FM5 high c",
+     "line": "sixteenths",
+     "notes": "5, - - - 5, - - - 5, - - - 5, - - - | 4, - - - 4, - - - 4, - - - 4, - - - | 4, - - - 4, - - - 4, - - - 4, - - - | 5, - - - 5, - - - 5, - - - 5, - - - | 5, - - - 5, - - - 5, - - - 5, - - - | 4, - - - 4, - - - 4, - - - 4, - - - | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "FM5 high d",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | 5, . . 1 - - - - - - - - - - - - | - - - - - - - - - - - . . . . ."
+    },
+    {
+     "track": "PSG1 high a",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . . . . . . 4 . 4 | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "PSG1 high b",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . 4 . 3 1 - . . . | . . . . . . . . . . . . . . . . | 5, . 5, - - - 3, - . . . . . . . .",
+     "endWith": {
+      "line": "sixteenths",
+      "notes": ". . . . . . . . . . . . . . . ."
+     }
+    },
+    {
+     "track": "PSG2 high a",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . 4 . 3 1 - . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "PSG2 high b",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . . . . . . 4 . 4 | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "hats",
+     "beat": "sixteenths",
+     "rows": {
+      "hat-closed": "xoxo xoxo xoxo xoxo"
+     },
+     "level": "zone/speed"
+    },
+    {
+     "track": "harmony",
+     "name": "FM3 high b harmonised",
+     "line": "sixteenths",
+     "notes": "6 - - - 4 - - - 3 - . . 1 - 3 - | 2 - 3 - 2 - 7, - . . . . . . . . | . . . . 5, - 7, - 2 - 3 - 2 - 7, - | 1 - - - 6, - - - . . . . . . . . | 6 - - - 4 - - - 3 - . . 1 - 3 - | 2 - 3 - 2 - 7, - . . . . . . . . | 3 2 . 1 - - - - - - - - - - - - | - - - - - - - - - - - . . . . ."
+    }
+   ],
+   "exits": [
+    {
+     "when": "zone/underwater > 0.5",
+     "then": "lagoon"
+    },
+    {
+     "when": "zone/act is Act1",
+     "then": "A"
+    },
+    {
+     "then": "A act 2"
+    }
+   ],
+   "about": "Act 2, a storm rolls in over the coast: the same tune with its chords and sharps gone to minor, the drums driving under rolling toms, sixteenth hats and arpeggios running throughout like rain. "
+  },
+  {
+   "name": "lagoon",
+   "bars": 8,
+   "chords": "VI | II | II bIdim | I | VI | II | I | I",
+   "parts": [
+    {
+     "track": "drums",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x... .... .... ...."
+     },
+     "velocity": 0.6
+    },
+    {
+     "track": "FM1 bass",
+     "line": "sixteenths",
+     "notes": "6, - 6 - 1 - 3 - 6, - 6 - 1 - 3 - | 5, - 5 - 7, - 2 - 5, - 5 - 7, - 2 - | 5, - 5 - 7, - 2 - #5, - #5, - 7, - 2 - | 1, - 1 - #3, - 5, - 1, - 1 - 5, - #3, - | 6, - 6 - 1 - 3 - 6, - 6 - 1 - 3 - | 5, - 5 - 7, - 2 - 5, - 5 - 7, - 2 - | 5,, 5,, . 1, - - - - - - - - - - - - | 1, 1, - 1, 7,, - 6,, - 5,, - 6,, - 7,, 1, - -"
+    },
+    {
+     "track": "FM2 high a",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . .",
+     "endWith": {
+      "line": "sixteenths",
+      "notes": "1, #3, 5, 1 #3 5 1' #3' 5' #3' 1' 5 #3 1 5, #3,"
+     }
+    },
+    {
+     "track": "FM2 high d",
+     "line": "sixteenths",
+     "notes": ". . . . 1 - - - 7, - - - 6, - - - | 5, - - - 6, - - - 7, - - - 2 - - - | . . . . 2 - - - 1 - - - 7, - - - | 1 - - - #3 - - - 5 - - - #3 - - - | . . . . 1 - - - 7, - - - 6, - - - | 5, - - - 6, - - - 7, - - - 2 - - - | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "FM2 high e",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | #3, #3, . 5, - - - - - - - - - - - - | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "FM3 high a",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . 4 . 3 1 - - - - | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "FM3 high b",
+     "line": "sixteenths",
+     "notes": "1' - - - 6 - - - 5 - . . 3 - 5 - | 4 - 5 - 4 - 2 - . . . . . . . . | . . . . 7, - 2 - 4 - 5 - 4 - 2 - | #3 - - - 1 - - - . . . . . . . . | 1' - - - 6 - - - 5 - . . 3 - 5 - | 4 - 5 - 4 - 2 - . . . . . . . . | 5 4 . #3 - - - - - - - - - - - - | - - - - - - - - - - - . . . . ."
+    },
+    {
+     "track": "FM4 high a",
+     "line": "sixteenths",
+     "notes": "3 - - - 3 - - - 3 - - - 3 - - - | 2 - - - 2 - - - 2 - - - 2 - - - | 2 - - - 2 - - - 2 - - - 2 - - - | 3 - - - 3 - - - 3 - - - 3 - - - | 3 - - - 3 - - - 3 - - - 3 - - - | 2 - - - 2 - - - 2 - - - 2 - - - | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "FM4 mid b",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | 1, . . #3, - - - - - - - - - - - - | - - - - - - - - - - - . . . . ."
+    },
+    {
+     "track": "FM5 high c",
+     "line": "sixteenths",
+     "notes": "5, - - - 5, - - - 5, - - - 5, - - - | 4, - - - 4, - - - 4, - - - 4, - - - | 4, - - - 4, - - - 4, - - - 4, - - - | 5, - - - 5, - - - 5, - - - 5, - - - | 5, - - - 5, - - - 5, - - - 5, - - - | 4, - - - 4, - - - 4, - - - 4, - - - | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "FM5 high d",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | 5, . . 1 - - - - - - - - - - - - | - - - - - - - - - - - . . . . ."
+    },
+    {
+     "track": "PSG1 high a",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . . . . . . 4 . 4 | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "PSG1 high b",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . 4 . 3 1 - . . . | . . . . . . . . . . . . . . . . | 5, . 5, - - - 3, - . . . . . . . .",
+     "endWith": {
+      "line": "sixteenths",
+      "notes": ". . . . . . . . . . . . . . . ."
+     }
+    },
+    {
+     "track": "PSG2 high a",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . 4 . 3 1 - . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . ."
+    },
+    {
+     "track": "PSG2 high b",
+     "line": "sixteenths",
+     "notes": ". . . . . . . . . . . . . . . . | . . . . . . . . . . . . . 4 . 4 | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . ."
+    }
+   ],
+   "exits": [
+    {
+     "when": "zone/underwater < 0.5 and zone/act is Act2",
+     "then": "A act 2"
+    },
+    {
+     "when": "zone/underwater < 0.5",
+     "then": "A"
+    },
+    {
+     "then": "lagoon"
+    }
+   ],
+   "about": "Under the water (over 0.5): C without its drums or hats, over a soft kick, every voice muffled and echoing. Surfaces under 0.5"
+  }
+ ],
+ "patches": {
+  "fm2-high-c": {
+   "base": "ehz/fm-04",
+   "set": {
+    "vibrato.rate": 6.0,
+    "vibrato.depth": 0.338,
+    "vibrato.delay": 0.3,
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     },
+     {
+      "macro": 0,
+      "target": "vibratoDepth",
+      "from": 1,
+      "to": 2.5
+     }
+    ]
+   }
+  },
+  "fm4-high-c": {
+   "base": "ehz/fm-08",
+   "set": {
+    "vibrato.rate": 6.0,
+    "vibrato.depth": 0.09,
+    "vibrato.delay": 0.033,
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     },
+     {
+      "macro": 0,
+      "target": "vibratoDepth",
+      "from": 1,
+      "to": 2.5
+     }
+    ]
+   }
+  },
+  "fm5-mid-b": {
+   "base": "ehz/fm-01",
+   "set": {
+    "vibrato.rate": 6.0,
+    "vibrato.depth": 0.149,
+    "vibrato.delay": 0.8,
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     },
+     {
+      "macro": 0,
+      "target": "vibratoDepth",
+      "from": 1,
+      "to": 2.5
+     }
+    ]
+   }
+  },
+  "fm5-high-c": {
+   "base": "ehz/fm-02",
+   "set": {
+    "vibrato.rate": 6.0,
+    "vibrato.depth": 0.18,
+    "vibrato.delay": 0.8,
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     },
+     {
+      "macro": 0,
+      "target": "vibratoDepth",
+      "from": 1,
+      "to": 2.5
+     }
+    ]
+   }
+  },
+  "fm5-high-d": {
+   "base": "ehz/fm-03",
+   "set": {
+    "vibrato.rate": 6.0,
+    "vibrato.depth": 0.13,
+    "vibrato.delay": 0.8,
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     },
+     {
+      "macro": 0,
+      "target": "vibratoDepth",
+      "from": 1,
+      "to": 2.5
+     }
+    ]
+   }
+  },
+  "ehz/fm-07": {
+   "set": {
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     }
+    ]
+   }
+  },
+  "ehz/fm-03": {
+   "set": {
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     }
+    ]
+   }
+  },
+  "ehz/fm-05": {
+   "set": {
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     }
+    ]
+   }
+  },
+  "ehz/fm-04": {
+   "set": {
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     }
+    ]
+   }
+  },
+  "ehz/fm-02": {
+   "set": {
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     }
+    ]
+   }
+  },
+  "ehz/fm-06": {
+   "set": {
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     }
+    ]
+   }
+  },
+  "ehz/psg-0b": {
+   "set": {
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     }
+    ]
+   }
+  },
+  "ehz/fm-00": {
+   "set": {
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     }
+    ]
+   }
+  },
+  "ehz/psg-02": {
+   "set": {
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     }
+    ]
+   }
+  },
+  "ehz/psg-00": {
+   "set": {
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     }
+    ]
+   }
+  },
+  "ehz/psg-08": {
+   "set": {
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     }
+    ]
+   }
+  },
+  "jade-harmony": {
+   "base": "ehz/fm-01",
+   "set": {
+    "vibrato.rate": 6.0,
+    "vibrato.depth": 0.149,
+    "vibrato.delay": 0.5,
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     },
+     {
+      "macro": 0,
+      "target": "vibratoDepth",
+      "from": 1,
+      "to": 2.5
+     }
+    ]
+   }
+  }
+ },
+ "hooks": [
+  "ConsoleOutput"
+ ],
+ "cues": {
+  "zone/speed": null,
+  "zone/underwater": null,
+  "zone/act": null
+ },
+ "effects": {
+  "space": [
+   {
+    "fx": "reverb",
+    "decaySeconds": 2.4
+   }
+  ]
+ },
+ "variations": [
+  {
+   "name": "fill",
+   "options": 2,
+   "pick": "shuffle"
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "format": "lunelle-patch/2",
+ "about": "Sonic 3's mid tom (the Korg 01/W TotalKit tom at its mid rate), fitted to the console's sample: a head gliding down onto its pitch, an FM strike, an overtone and skin noise",
+ "operators": [
+  {
+   "name": "strike",
+   "kind": "sine",
+   "fixed": 315.99,
+   "envelope": "decay 0.0233"
+  },
+  {
+   "name": "head",
+   "kind": "sine",
+   "fixed": 210.66,
+   "phase": 0.0161,
+   "envelope": "adsr 0.00031 0.6845 0 0.6845",
+   "feedback": 0.247,
+   "modulatedBy": [
+    {
+     "op": "strike",
+     "index": 2.563
+    }
+   ]
+  },
+  {
+   "name": "overtone",
+   "kind": "sine",
+   "fixed": 638.31,
+   "envelope": "decay 0.3255"
+  },
+  {
+   "name": "skin",
+   "kind": "noise",
+   "envelope": "decay 0.2405"
+  }
+ ],
+ "out": [
+  {
+   "op": "head"
+  },
+  {
+   "op": "overtone",
+   "level": 0.1878
+  },
+  {
+   "op": "skin",
+   "level": 0.9801
+  }
+ ],
+ "pitchDrop": {
+  "semitones": 3.716,
+  "seconds": 0.3246
+ },
+ "filter": {
+  "kind": "lowPass",
+  "cutoff": 2604.1
+ }
+}

@@ -1,0 +1,98 @@
+{
+ "format": "lunelle-patch/2",
+ "about": "Sonic 3's snare, fitted to the console's sample: a head at 191 Hz with two modes at 217 and 235 Hz beating against it, so the body dips and swells; a light noise strike, an overtone, a snap, and the wires swelling in after it",
+ "operators": [
+  {
+   "name": "smear",
+   "kind": "noise",
+   "envelope": "decay 0.0808"
+  },
+  {
+   "name": "head",
+   "kind": "sine",
+   "fixed": 191.17,
+   "envelope": "adsr 0.00360 0.4368 0 0.4368",
+   "modulatedBy": [
+    {
+     "op": "smear",
+     "index": 0.339
+    }
+   ]
+  },
+  {
+   "name": "mode2",
+   "kind": "sine",
+   "fixed": 216.71,
+   "phase": 0.6427,
+   "envelope": "adsr 0.00360 0.4368 0 0.4368"
+  },
+  {
+   "name": "mode3",
+   "kind": "sine",
+   "fixed": 235.01,
+   "phase": 0.58,
+   "envelope": "adsr 0.00360 0.4368 0 0.4368"
+  },
+  {
+   "name": "overtone",
+   "kind": "sine",
+   "fixed": 567.99,
+   "envelope": "adsr 0.00360 0.1214 0 0.1214"
+  },
+  {
+   "name": "snap",
+   "kind": "noise",
+   "envelope": "adsr 0.00212 0.0256 0 0.0256"
+  },
+  {
+   "name": "wires",
+   "kind": "noise",
+   "envelope": "adsr 0.01932 0.6410 0 0.6410"
+  },
+  {
+   "name": "rattle",
+   "kind": "noise",
+   "pink": true,
+   "envelope": "adsr 0.01932 0.6410 0 0.6410"
+  }
+ ],
+ "out": [
+  {
+   "op": "head",
+   "level": 0.9736
+  },
+  {
+   "op": "mode2",
+   "level": 0.2797
+  },
+  {
+   "op": "mode3",
+   "level": 0.2292
+  },
+  {
+   "op": "overtone",
+   "level": 0.2534
+  },
+  {
+   "op": "snap",
+   "level": 0.7428
+  },
+  {
+   "op": "wires",
+   "level": 0.3975
+  },
+  {
+   "op": "rattle",
+   "level": 0.2625
+  }
+ ],
+ "pitchDrop": {
+  "semitones": 5.407,
+  "seconds": 0.0501
+ },
+ "filter": {
+  "kind": "lowPass",
+  "cutoff": 11254.8,
+  "q": 1.417
+ }
+}

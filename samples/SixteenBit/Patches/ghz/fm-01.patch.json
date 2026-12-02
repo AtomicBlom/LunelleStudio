@@ -1,0 +1,65 @@
+{
+ "format": "lunelle-patch/2",
+ "about": "Converted from an SMPS voice: algorithm 0, feedback 4",
+ "operators": [
+  {
+   "name": "s1",
+   "kind": "sine",
+   "ratio": 6.0,
+   "envelope": "adsr 0.0005 0.769 0.5012 6.152 fall 0.769 steady",
+   "level": 0.1155,
+   "detune": 2.69,
+   "feedback": 1.5708,
+   "keyDecay": 0.5
+  },
+  {
+   "name": "s2",
+   "kind": "sine",
+   "ratio": 5.0,
+   "envelope": "adsr 0.0005 1.153 0.7079 6.152 fall 1.153 steady",
+   "level": 0.0087,
+   "detune": 2.69,
+   "modulatedBy": [
+    {
+     "op": "s1",
+     "index": 25.1327
+    }
+   ],
+   "keyDecay": 0.5
+  },
+  {
+   "name": "s3",
+   "kind": "sine",
+   "ratio": 0.5,
+   "envelope": "adsr 0.0005 1.538 0.7079 24.61 fall 4.614 steady",
+   "level": 0.1939,
+   "detune": 2.69,
+   "modulatedBy": [
+    {
+     "op": "s2",
+     "index": 25.1327
+    }
+   ],
+   "keyDecay": 0.293
+  },
+  {
+   "name": "s4",
+   "kind": "sine",
+   "envelope": "adsr 0.0005 4.614 0 0.09612 fall 2.307 steady",
+   "level": 1.0,
+   "detune": 2.69,
+   "modulatedBy": [
+    {
+     "op": "s3",
+     "index": 25.1327
+    }
+   ],
+   "keyDecay": 0.293
+  }
+ ],
+ "out": [
+  {
+   "op": "s4"
+  }
+ ]
+}

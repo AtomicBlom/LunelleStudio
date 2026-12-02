@@ -1,0 +1,44 @@
+{
+ "format": "lunelle-kit/1",
+ "about": "Sonic 3's drums, fitted to the console's samples (tools/analysis/drums.cs): each piece 6 dB under its sample, the balance between them Sonic 3's. The toms pan as Sonic 3 pans them in its fills (high left, mid centre, low and floor right), at 0.6 as the songs' converted pans are",
+ "pieces": [
+  {
+   "piece": "kick",
+   "patch": "s3/kick",
+   "gainDb": -3.5
+  },
+  {
+   "piece": "snare",
+   "patch": "s3/snare",
+   "gainDb": -5.1
+  },
+  {
+   "piece": "tom-high",
+   "patch": "s3/tom-high",
+   "gainDb": -8.6,
+   "pan": -0.6
+  },
+  {
+   "piece": "tom-mid",
+   "patch": "s3/tom-mid",
+   "gainDb": -8.7
+  },
+  {
+   "piece": "tom-low",
+   "patch": "s3/tom-low",
+   "gainDb": -8.5,
+   "pan": 0.6
+  },
+  {
+   "piece": "tom-floor",
+   "patch": "s3/tom-floor",
+   "gainDb": -8.6,
+   "pan": 0.6
+  },
+  {
+   "piece": "hat-closed",
+   "patch": "bonus/hat-closed",
+   "gainDb": -9
+  }
+ ]
+}

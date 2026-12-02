@@ -1,0 +1,27 @@
+{
+ "format": "lunelle-kit/1",
+ "about": "Drums for ehz",
+ "pieces": [
+  {
+   "piece": "kick",
+   "patch": "ehz/drum-kick"
+  },
+  {
+   "piece": "tom-mid",
+   "patch": "ehz/drum-tom-mid"
+  },
+  {
+   "piece": "tom-floor",
+   "patch": "ehz/drum-tom-floor"
+  },
+  {
+   "piece": "snare",
+   "patch": "ehz/drum-snare"
+  },
+  {
+   "piece": "hat-closed",
+   "patch": "ehz/drum-hat-closed",
+   "gainDb": -7
+  }
+ ]
+}

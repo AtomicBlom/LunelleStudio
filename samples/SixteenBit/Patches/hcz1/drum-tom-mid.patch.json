@@ -1,0 +1,45 @@
+{
+ "format": "lunelle-patch/2",
+ "about": "A late-80s drum machine's tom, as a 16-bit console's music sampled it, played 1.7x as fast: a sine that glides down about two semitones as it rings, a short overtone and a touch of noise on the strike",
+ "operators": [
+  {
+   "name": "head",
+   "kind": "sine",
+   "fixed": 178.5,
+   "envelope": "decay 0.677",
+   "feedback": 0.3
+  },
+  {
+   "name": "overtone",
+   "kind": "sine",
+   "fixed": 348.5,
+   "envelope": "decay 0.047",
+   "level": 0.25
+  },
+  {
+   "name": "strike",
+   "kind": "noise",
+   "envelope": "decay 0.03",
+   "level": 0.15
+  }
+ ],
+ "out": [
+  {
+   "op": "head"
+  },
+  {
+   "op": "overtone"
+  },
+  {
+   "op": "strike"
+  }
+ ],
+ "pitchDrop": {
+  "semitones": 2.4,
+  "seconds": 0.106
+ },
+ "filter": {
+  "kind": "lowPass",
+  "cutoff": 4000
+ }
+}

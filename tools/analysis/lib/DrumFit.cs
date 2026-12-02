@@ -51,9 +51,11 @@ public static class Templates
 	private static string F(double v, string format) => v.ToString(format, CultureInfo.InvariantCulture);
 
 	private static JsonObject Op(string name, string kind, string envelope, double? fixedHz = null, double? phase = null, double? feedback = null,
-		(string Op, double Index)? modulatedBy = null)
+		(string Op, double Index)? modulatedBy = null, bool pink = false)
 	{
 		var o = new JsonObject { ["name"] = name, ["kind"] = kind };
+		if (pink)
+			o["pink"] = true;
 		if (fixedHz is { } f)
 			o["fixed"] = R(f, 2);
 		if (phase is { } ph)
@@ -75,15 +77,24 @@ public static class Templates
 	}
 
 	// Arrays, not collection expressions into JsonArray: those compile to JsonArray.Add<T>, which native AOT refuses
-	private static JsonObject Patch(string about, JsonNode[] ops, JsonNode[] outs, double drop, double dropT, double cutoff) => new()
+	private static JsonObject Patch(string about, JsonNode[] ops, JsonNode[] outs, double drop, double dropT, double cutoff, double? q = null)
 	{
-		["format"] = "lunelle-patch/2",
-		["about"] = about,
-		["operators"] = new JsonArray(ops),
-		["out"] = new JsonArray(outs),
-		["pitchDrop"] = new JsonObject { ["semitones"] = R(drop, 3), ["seconds"] = R(dropT, 4) },
-		["filter"] = new JsonObject { ["kind"] = "lowPass", ["cutoff"] = R(cutoff, 1) },
-	};
+		var filter = new JsonObject { ["kind"] = "lowPass", ["cutoff"] = R(cutoff, 1) };
+		if (q is { } qv)
+			filter["q"] = R(qv, 3);
+		return new()
+		{
+			["format"] = "lunelle-patch/2",
+			["about"] = about,
+			["operators"] = new JsonArray(ops),
+			["out"] = new JsonArray(outs),
+			["pitchDrop"] = new JsonObject { ["semitones"] = R(drop, 3), ["seconds"] = R(dropT, 4) },
+			["filter"] = filter,
+		};
+	}
+
+	// Swells in over a seconds, then dies 60 dB over d (held or not: a drum's hit is shorter than its note)
+	private static string Swell(double a, double d) => $"adsr {F(a, "0.00000")} {F(d, "0.0000")} 0 {F(d, "0.0000")}";
 
 	public static readonly Template Kick = new("kick",
 	[
@@ -116,10 +127,12 @@ public static class Templates
 		new("fb", 0, 1.5), new("over", 1.2, 3.2), new("overLevel", 0, 0.8), new("overDecay", 0.01, 0.5, true),
 		new("modIndex", 0, 3), new("modDecay", 0.003, 0.2, true), new("skin", 0, 1.0), new("skinDecay", 0.01, 0.4, true),
 		new("cutoff", 800, 12000, true),
-	], v => Patch("A tom: a head gliding down, an overtone, FM on the strike and skin noise",
+		// The head's swell and where in its cycle it starts, as the kick's: the waveform measure sees both
+		new("attack", 0.0003, 0.008, true), new("phase", 0, 1),
+	], v => Patch("A tom: a head swelling in and gliding down, an overtone, FM on the strike and skin noise",
 		[
 			Op("strike", "sine", Decay(v["modDecay"]), v["end"] * 1.5),
-			Op("head", "sine", Decay(v["decay"]), v["end"], feedback: v["fb"], modulatedBy: ("strike", v["modIndex"])),
+			Op("head", "sine", Swell(v["attack"], v["decay"]), v["end"], v["phase"], v["fb"], ("strike", v["modIndex"])),
 			Op("overtone", "sine", Decay(v["overDecay"]), v["end"] * v["over"]),
 			Op("skin", "noise", Decay(v["skinDecay"])),
 		],
@@ -142,11 +155,44 @@ public static class Templates
 		[Out("head", v["headLevel"]), Out("overtone", v["overLevel"]), Out("snap", v["snap"]), Out("wires", v["noise"])],
 		v["drop"], v["dropT"], v["cutoff"]));
 
+	/// <summary>
+	/// A snare whose body is a cluster, not a note: the head and two modes close above it (Sonic 3's: 194, 218 and 250 Hz),
+	/// beating, so the body dips and swells and its pitch seems to wander; noise phase-modulating the head for the strike;
+	/// each part swelling in rather than slamming; and the wires, white and pink, coming in after the snap. The one filter
+	/// is a low-pass with its resonance fitted: a high-pass would thin the body too.
+	/// </summary>
+	public static readonly Template SnareThud = new("snare-thud",
+	[
+		new("head", 120, 400, true), new("headAttack", 0.0003, 0.01, true), new("headDecay", 0.03, 0.6, true), new("headLevel", 0, 1),
+		new("mode2", 1.03, 1.4), new("mode2Level", 0, 1), new("mode2Phase", 0, 1),
+		new("mode3", 1.1, 1.7), new("mode3Level", 0, 1), new("mode3Phase", 0, 1),
+		new("smear", 0, 4), new("smearDecay", 0.01, 0.5, true),
+		new("over", 1.3, 3.5), new("overLevel", 0, 0.8), new("overDecay", 0.01, 0.3, true),
+		new("drop", 0, 8), new("dropT", 0.005, 0.1, true),
+		new("snap", 0, 1.0), new("snapAttack", 0.0003, 0.005, true), new("snapDecay", 0.003, 0.05, true),
+		new("white", 0, 1.5), new("pink", 0, 1.5), new("wiresAttack", 0.0005, 0.03, true), new("wiresDecay", 0.05, 0.8, true),
+		new("cutoff", 1500, 14000, true), new("q", 0.5, 3, true),
+	], v => Patch("A snare: a head and two modes close above it, beating, struck with noise; an overtone, a snap of noise and the wires, white and pink, swelling in after it",
+		[
+			Op("smear", "noise", Decay(v["smearDecay"])),
+			Op("head", "sine", Swell(v["headAttack"], v["headDecay"]), v["head"], modulatedBy: ("smear", v["smear"])),
+			Op("mode2", "sine", Swell(v["headAttack"], v["headDecay"]), v["head"] * v["mode2"], v["mode2Phase"]),
+			Op("mode3", "sine", Swell(v["headAttack"], v["headDecay"]), v["head"] * v["mode3"], v["mode3Phase"]),
+			Op("overtone", "sine", Swell(v["headAttack"], v["overDecay"]), v["head"] * v["over"]),
+			Op("snap", "noise", Swell(v["snapAttack"], v["snapDecay"])),
+			Op("wires", "noise", Swell(v["wiresAttack"], v["wiresDecay"])),
+			Op("rattle", "noise", Swell(v["wiresAttack"], v["wiresDecay"]), pink: true),
+		],
+		[Out("head", v["headLevel"]), Out("mode2", v["mode2Level"]), Out("mode3", v["mode3Level"]), Out("overtone", v["overLevel"]),
+			Out("snap", v["snap"]), Out("wires", v["white"]), Out("rattle", v["pink"])],
+		v["drop"], v["dropT"], v["cutoff"], v["q"]));
+
 	public static readonly IReadOnlyDictionary<string, Template> All = new Dictionary<string, Template>
 	{
 		["kick"] = Kick,
 		["tom"] = Tom,
 		["snare"] = Snare,
+		["snare-thud"] = SnareThud,
 	};
 }
 

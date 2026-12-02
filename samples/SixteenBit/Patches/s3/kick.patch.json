@@ -1,0 +1,79 @@
+{
+ "format": "lunelle-patch/2",
+ "about": "Sonic 3's kick (the Korg 01/W DanceKit kick), fitted to the console's sample: a 59 Hz sine swelling in over 7 ms and swept down 25 semitones onto its body, an FM edge for its first few milliseconds, a click and a little grit of noise",
+ "operators": [
+  {
+   "name": "edge",
+   "kind": "sine",
+   "fixed": 67.2,
+   "envelope": "decay 0.0061"
+  },
+  {
+   "name": "body",
+   "kind": "sine",
+   "fixed": 59.13,
+   "phase": 0.8095,
+   "envelope": "adsr 0.00662 0.6584 0 0.6584",
+   "feedback": 0.056,
+   "modulatedBy": [
+    {
+     "op": "edge",
+     "index": 2.722
+    }
+   ]
+  },
+  {
+   "name": "h2",
+   "kind": "sine",
+   "fixed": 118.26,
+   "phase": 0.6191,
+   "envelope": "adsr 0.00662 0.6584 0 0.6584"
+  },
+  {
+   "name": "h3",
+   "kind": "sine",
+   "fixed": 177.39,
+   "phase": 0.4286,
+   "envelope": "adsr 0.00662 0.6584 0 0.6584"
+  },
+  {
+   "name": "click",
+   "kind": "noise",
+   "envelope": "decay 0.0107"
+  },
+  {
+   "name": "grit",
+   "kind": "noise",
+   "envelope": "decay 0.4781"
+  }
+ ],
+ "out": [
+  {
+   "op": "body"
+  },
+  {
+   "op": "h2",
+   "level": 0.0356
+  },
+  {
+   "op": "h3",
+   "level": 0.0728
+  },
+  {
+   "op": "click",
+   "level": 0.6632
+  },
+  {
+   "op": "grit",
+   "level": 0.1162
+  }
+ ],
+ "pitchDrop": {
+  "semitones": 24.854,
+  "seconds": 0.1423
+ },
+ "filter": {
+  "kind": "lowPass",
+  "cutoff": 11643.7
+ }
+}

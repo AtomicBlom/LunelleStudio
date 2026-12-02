@@ -790,7 +790,9 @@ public sealed partial class Workbench : IDisposable
 		var stats = Player.Stats;
 		ViewModel.StatsText = $"{stats.ActiveVoices} voices · {stats.ActiveOperators} operators · {_audio.Stats.RenderLoad * 100:0}% load";
 		RefreshConditions();
-		if (!Player.IsPlaying || Player.Song is not { } song)
+		// Player.Song is the last swapped in, but Position is the song still rendering: after a rebuild with fewer sections,
+		// the old one plays on until the swap lands, its section past the new one's. Shown as stopped until then
+		if (!Player.IsPlaying || Player.Song is not { } song || Player.Position.SectionIndex >= song.Sections.Count)
 		{
 			foreach (var section in ViewModel.Sections)
 			{

@@ -1,0 +1,73 @@
+{
+ "format": "lunelle-patch/2",
+ "about": "A tom, tuned to the console's own sample, as Emerald Hill plays it (its channel 6 rendered from the game's music log): a head gliding down three and a half semitones, its second mode nearly as loud, partials above that outlast it, so it brightens as it rings, and the sample's hiss, all stopping where the sample ends",
+ "operators": [
+  {
+   "name": "head",
+   "kind": "sine",
+   "fixed": 172,
+   "envelope": "adsr 0.0005 0.28 0.01509 0.05 fall 0.015 steady"
+  },
+  {
+   "name": "mode2",
+   "kind": "sine",
+   "fixed": 237.4,
+   "envelope": "adsr 0.0005 0.28 0.01509 0.05 fall 0.015 steady",
+   "level": 0.8
+  },
+  {
+   "name": "partial1",
+   "kind": "sine",
+   "fixed": 550.4,
+   "envelope": "adsr 0.0005 0.364 0.03971 0.05 fall 0.015 steady",
+   "level": 0.8
+  },
+  {
+   "name": "partial2",
+   "kind": "sine",
+   "fixed": 670.8,
+   "envelope": "adsr 0.0005 0.364 0.03971 0.05 fall 0.015 steady",
+   "level": 0.64
+  },
+  {
+   "name": "strike",
+   "kind": "noise",
+   "envelope": "decay 0.025",
+   "level": 0.12
+  },
+  {
+   "name": "grain",
+   "kind": "noise",
+   "envelope": "adsr 0.0005 0.504 0.0973 0.05 fall 0.015 steady",
+   "level": 0.5
+  }
+ ],
+ "out": [
+  {
+   "op": "head"
+  },
+  {
+   "op": "mode2"
+  },
+  {
+   "op": "partial1"
+  },
+  {
+   "op": "partial2"
+  },
+  {
+   "op": "strike"
+  },
+  {
+   "op": "grain"
+  }
+ ],
+ "pitchDrop": {
+  "semitones": 3.4,
+  "seconds": 0.15
+ },
+ "filter": {
+  "kind": "lowPass",
+  "cutoff": 8000
+ }
+}

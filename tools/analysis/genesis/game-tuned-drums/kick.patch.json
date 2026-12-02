@@ -1,0 +1,62 @@
+{
+ "format": "lunelle-patch/2",
+ "about": "A kick, tuned to the console's own sample, as Emerald Hill plays it (its channel 6 rendered from the game's music log): a punch around 245 to 520 Hz for its first 40 ms over a 52 Hz body with its harmonics, and the sample's grain over it all, the body and grain stopping sharply at 170 ms, where the sample ends",
+ "operators": [
+  {
+   "name": "punch",
+   "kind": "sine",
+   "fixed": 245,
+   "envelope": "decay 0.15",
+   "level": 1.2
+  },
+  {
+   "name": "punch2",
+   "kind": "sine",
+   "fixed": 370,
+   "envelope": "decay 0.13",
+   "level": 0.8
+  },
+  {
+   "name": "punch3",
+   "kind": "sine",
+   "fixed": 520,
+   "envelope": "decay 0.1",
+   "level": 0.45
+  },
+  {
+   "name": "body",
+   "kind": "sine",
+   "fixed": 52,
+   "envelope": "adsr 0.0005 2.5 0.63 0.05 fall 0.015 steady",
+   "level": 0.25,
+   "feedback": 1.2
+  },
+  {
+   "name": "grain",
+   "kind": "noise",
+   "envelope": "adsr 0.0005 2.4 0.63 0.05 fall 0.015 steady",
+   "level": 0.1
+  }
+ ],
+ "out": [
+  {
+   "op": "punch"
+  },
+  {
+   "op": "punch2"
+  },
+  {
+   "op": "punch3"
+  },
+  {
+   "op": "body"
+  },
+  {
+   "op": "grain"
+  }
+ ],
+ "filter": {
+  "kind": "lowPass",
+  "cutoff": 8000
+ }
+}

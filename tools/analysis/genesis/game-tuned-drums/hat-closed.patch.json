@@ -1,0 +1,21 @@
+{
+ "format": "lunelle-patch/2",
+ "about": "The PSG's noise channel as a closed hat: white noise, bright and short",
+ "operators": [
+  {
+   "name": "noise",
+   "kind": "noise",
+   "envelope": "decay 0.06",
+   "level": 0.6
+  }
+ ],
+ "out": [
+  {
+   "op": "noise"
+  }
+ ],
+ "filter": {
+  "kind": "highPass",
+  "cutoff": 6000
+ }
+}

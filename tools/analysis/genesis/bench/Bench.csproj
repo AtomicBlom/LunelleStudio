@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="D:\DotNet\Games\Frameworks\Lunelle\BinaryVibrance.Lunelle\BinaryVibrance.Lunelle.csproj" />
+    <ProjectReference Include="D:\DotNet\Games\Frameworks\LunelleStudio\samples\SixteenBit\SixteenBit.csproj" />
+  </ItemGroup>
+</Project>

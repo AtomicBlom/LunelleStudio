@@ -1,0 +1,39 @@
+{
+ "format": "lunelle-patch/2",
+ "about": "A snare, tuned to the console's own sample, as Emerald Hill plays it (its channel 6 rendered from the game's music log): hiss over noise ringing five partials from 350 to 900 Hz, falling steadily and stopping at 170 ms, where the sample ends",
+ "operators": [
+  {
+   "name": "noise",
+   "kind": "noise",
+   "envelope": "adsr 0.0005 0.5 0.1 0.05 fall 0.02 steady"
+  },
+  {
+   "name": "shell",
+   "kind": "modes",
+   "modes": [
+    "fixed 350 0.02",
+    "fixed 545 0.02",
+    "fixed 660 0.02",
+    "fixed 830 0.02",
+    "fixed 910 0.02"
+   ],
+   "drivenBy": [
+    "noise"
+   ]
+  }
+ ],
+ "out": [
+  {
+   "op": "noise",
+   "level": 1.2
+  },
+  {
+   "op": "shell",
+   "level": 0.06
+  }
+ ],
+ "filter": {
+  "kind": "lowPass",
+  "cutoff": 8000.0
+ }
+}

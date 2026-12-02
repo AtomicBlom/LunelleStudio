@@ -374,3 +374,32 @@ scratch-pub/
 
 # lunelle-studio: the workbench's own state (where it was left, its unsaved edits' journal), kept beside each music project it opens
 .lunelle-studio/
+
+# Analysis tooling (tools/analysis): third-party sources and game data each fetched by hand, as its folder's README says.
+# What the tools make goes to out/analysis and out/tours, which [Oo]ut/ above already keeps out.
+tools/analysis/genesis/nuked/*
+!tools/analysis/genesis/nuked/README.md
+tools/analysis/genesis/smps-sources/*
+!tools/analysis/genesis/smps-sources/README.md
+
+# samples/SixteenBit: Sega's music and voices, converted locally with tools/analysis/genesis (its NOTES.md says how)
+samples/SixteenBit/Songs/ehz.song.json
+samples/SixteenBit/Patches/ehz/
+samples/SixteenBit/Kits/ehz-drums.kit.json
+samples/SixteenBit/Songs/ghz.song.json
+samples/SixteenBit/Patches/ghz/
+samples/SixteenBit/Kits/ghz-drums.kit.json
+samples/SixteenBit/Songs/hcz1.song.json
+samples/SixteenBit/Patches/hcz1/
+samples/SixteenBit/Kits/hcz1-drums.kit.json
+samples/SixteenBit/Songs/hcz2.song.json
+samples/SixteenBit/Patches/hcz2/
+samples/SixteenBit/Kits/hcz2-drums.kit.json
+samples/SixteenBit/Songs/Ehz.cs
+samples/SixteenBit/Songs/Ghz.cs
+samples/SixteenBit/Songs/Hcz1.cs
+samples/SixteenBit/Songs/Hcz2.cs
+samples/SixteenBit/Songs/jade-coast.song.json
+samples/SixteenBit/Songs/JadeCoast.cs
+samples/SixteenBit/Songs/verdant-valley.song.json
+samples/SixteenBit/Songs/VerdantValley.cs

@@ -1,0 +1,10 @@
+{
+ "format": "lunelle-patch/2",
+ "about": "A late-80s drum machine's kick, as a 16-bit console's music sampled it: a punchy 92 Hz sine that drops a few semitones as it's struck, falls 14 dB at once and then rings down over a third of a second, its second harmonic from feedback",
+ "operators": [
+  { "name": "punch", "kind": "sine", "fixed": 92, "envelope": "decay 0.06", "level": 0.7, "feedback": 0.7 },
+  { "name": "body", "kind": "sine", "fixed": 92, "envelope": "decay 0.75", "level": 0.42, "feedback": 1.1 }
+ ],
+ "out": [{ "op": "punch" }, { "op": "body" }],
+ "pitchDrop": { "semitones": 5, "seconds": 0.03 }
+}

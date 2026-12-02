@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--
+		Music in the style of a 16-bit console's sound chip: FM patches made from a YM2612's voices, a kit of synthesised drums,
+		and ConsoleOutput, an effect for the console's output stage (its DAC's coarse steps and the low-pass after it), which
+		a song puts on its master by naming the hook "ConsoleOutput". The effect is this project's own C#, not Lunelle's.
+	-->
+	<PropertyGroup>
+		<TargetFramework>net11.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<RootNamespace>SixteenBit</RootNamespace>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<LunelleReference Include="BinaryVibrance.Lunelle" Path="BinaryVibrance.Lunelle\BinaryVibrance.Lunelle.csproj" />
+		<!-- From source only: the BinaryVibrance.Lunelle package carries the generator as its analyzer -->
+		<LunelleReference Include="BinaryVibrance.Lunelle.Music.Generator" Path="BinaryVibrance.Lunelle.Music.Generator\BinaryVibrance.Lunelle.Music.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" SourceOnly="true" />
+	</ItemGroup>
+
+	<!-- The music as data (lunelle.meta.json and its folders, and Lunelle's own sounds), handed to the generator: the
+	     package's build props do it, and a build of Lunelle from source imports them -->
+	<Import Project="$(LunelleSource)BinaryVibrance.Lunelle\build\BinaryVibrance.Lunelle.props" Condition="'$(LunelleFromSource)' == 'true'" />
+
+</Project>

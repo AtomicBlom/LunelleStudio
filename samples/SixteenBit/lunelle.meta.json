@@ -1,0 +1,9 @@
+{
+  "format": "lunelle/2",
+  "name": "sixteen-bit",
+  "title": "SixteenBit",
+  "libraries": { "lunelle": { "version": "1" } },
+  "macros": {
+    "submerge": { "number": 0, "about": "Under the water: closes a voice's low-pass about four and a half octaves, opens its reverb send, and widens its vibrato" }
+  }
+}

@@ -1,0 +1,934 @@
+{
+ "format": "lunelle-song/3",
+ "cues": {
+  "zone/speed": null,
+  "zone/underwater": null,
+  "zone/act": null
+ },
+ "about": "An original coastal ridge in D major with a flat seven at 142, on Emerald Hill's voices and drums (by reference, so fixes to them reach this too). The tune is doubled an octave down. Speed changes the drums and bass at the next bar (half-time under 0.25), brings in arpeggios past 0.6 and a boost past 0.85; the hats follow it. Underwater muffles every melodic voice at once (the submerge macro), and the arrangement dives into the lagoon as the section ends, surfacing the same way. Act 2 harmonises the tune and adds chimes and counter-lines. Grooves and their tom fills are picked at random",
+ "tempo": 142,
+ "scale": "D major",
+ "voices": 48,
+ "effects": {
+  "space": [
+   {
+    "fx": "reverb",
+    "decaySeconds": 2.4
+   }
+  ]
+ },
+ "hooks": [
+  "ConsoleOutput"
+ ],
+ "variations": [
+  {
+   "name": "groove",
+   "options": 3,
+   "pick": "random",
+   "weights": [
+    3,
+    2,
+    2
+   ]
+  },
+  {
+   "name": "phrase",
+   "options": 2,
+   "pick": "cycle"
+  }
+ ],
+ "patches": {
+  "ehz/fm-07": {
+   "set": {
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     }
+    ]
+   }
+  },
+  "ehz/fm-06": {
+   "set": {
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     }
+    ]
+   }
+  },
+  "ehz/fm-00": {
+   "set": {
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     }
+    ]
+   }
+  },
+  "ehz/psg-0b": {
+   "set": {
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     }
+    ]
+   }
+  },
+  "ehz/psg-02": {
+   "set": {
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     }
+    ]
+   }
+  },
+  "lead": {
+   "base": "ehz/fm-03",
+   "set": {
+    "vibrato.rate": 6.0,
+    "vibrato.depth": 0.13,
+    "vibrato.delay": 0.4,
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     },
+     {
+      "macro": 0,
+      "target": "vibratoDepth",
+      "from": 1,
+      "to": 2.5
+     }
+    ]
+   }
+  },
+  "harmony": {
+   "base": "ehz/fm-01",
+   "set": {
+    "vibrato.rate": 6.0,
+    "vibrato.depth": 0.149,
+    "vibrato.delay": 0.5,
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     },
+     {
+      "macro": 0,
+      "target": "vibratoDepth",
+      "from": 1,
+      "to": 2.5
+     }
+    ]
+   }
+  },
+  "pad": {
+   "base": "ehz/fm-08",
+   "set": {
+    "vibrato.rate": 6.0,
+    "vibrato.depth": 0.09,
+    "vibrato.delay": 0.033,
+    "filter": {
+     "kind": "lowPass",
+     "cutoff": 15000
+    },
+    "macros": [
+     {
+      "macro": 0,
+      "target": "filterOctaves",
+      "from": 0,
+      "to": -4
+     },
+     {
+      "macro": 0,
+      "target": "gain",
+      "from": 1,
+      "to": 1.6
+     },
+     {
+      "macro": 0,
+      "target": "sendSpace",
+      "from": 0,
+      "to": 0.45
+     },
+     {
+      "macro": 0,
+      "target": "vibratoDepth",
+      "from": 1,
+      "to": 2.5
+     }
+    ]
+   }
+  }
+ },
+ "tracks": [
+  {
+   "name": "drums",
+   "kit": "ehz-drums",
+   "level": -3
+  },
+  {
+   "name": "hats",
+   "kit": "ehz-drums",
+   "level": -10
+  },
+  {
+   "name": "bass",
+   "patch": "ehz/fm-07",
+   "level": -18,
+   "octave": 2,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "lead",
+   "patch": "lead",
+   "level": -24,
+   "octave": 5,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "lead-low",
+   "patch": "lead",
+   "level": -24,
+   "octave": 4,
+   "pan": -0.6,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "harmony",
+   "patch": "harmony",
+   "level": -26,
+   "octave": 5,
+   "pan": 0.5,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "stabs",
+   "patch": "ehz/fm-06",
+   "level": -26,
+   "octave": 4,
+   "pan": 0.3,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "chime",
+   "patch": "ehz/fm-00",
+   "level": -22.5,
+   "octave": 5,
+   "pan": 0.6,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "pad",
+   "patch": "pad",
+   "level": -26,
+   "octave": 4,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "arps",
+   "patch": "ehz/psg-0b",
+   "level": -20,
+   "octave": 6,
+   "pan": -0.3,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "counter",
+   "patch": "ehz/psg-02",
+   "level": -23,
+   "octave": 5,
+   "pan": 0.3,
+   "macros": [
+    {
+     "macro": "submerge",
+     "follow": "zone/underwater",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  }
+ ],
+ "sections": [
+  {
+   "name": "intro",
+   "bars": 2,
+   "chords": "I | bVIIM",
+   "about": "The bass and chimes over the kick, and a tom pickup into the cruise",
+   "parts": [
+    {
+     "track": "drums",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x... .... x... .... | x... .... .... ....",
+      "snare": ".... .... .... .... | .... x... .... ....",
+      "tom-mid": ".... .... .... .... | .... .... xx.x ....",
+      "tom-floor": ".... .... .... .... | .... .... .... xxxx"
+     }
+    },
+    {
+     "track": "bass",
+     "pattern": "palm-ridge/bass-cruise",
+     "overChords": true
+    },
+    {
+     "track": "chime",
+     "pattern": "palm-ridge/chimes",
+     "overChords": true
+    }
+   ],
+   "exits": [
+    {
+     "then": "cruise"
+    }
+   ]
+  },
+  {
+   "name": "cruise",
+   "bars": 8,
+   "chords": "I | bVIIM | IV | I | I | bVIIM | IV V | I",
+   "about": "The main tune, doubled an octave down. Under speed 0.25 the drums drop to half-time at the next bar and the bass holds; above it they pick a groove with a tom fill at random. Arpeggios join past 0.6 and the hats follow the speed. Act 2 trades the stabs for chimes and harmonises the tune. Twice, then the hilltop",
+   "parts": [
+    {
+     "track": "drums",
+     "name": "half-time",
+     "beat": "sixteenths",
+     "when": "not zone/speed > 0.25",
+     "rows": {
+      "kick": "x... .... .... ..x.",
+      "snare": ".... .... x... ...."
+     }
+    },
+    {
+     "track": "drums",
+     "name": "groove 1",
+     "beat": "sixteenths",
+     "when": "zone/speed > 0.25 and groove is 1",
+     "rows": {
+      "kick": "x... .... x... ....",
+      "snare": ".... x... .... x...",
+      "tom-mid": ".... .... .... ....",
+      "tom-floor": ".... .... .... ...."
+     },
+     "endWith": {
+      "beat": "sixteenths",
+      "rows": {
+       "kick": "x... .... .... ....",
+       "snare": ".... x... .... ....",
+       "tom-mid": ".... .... xx.x ....",
+       "tom-floor": ".... .... .... xx.x"
+      }
+     }
+    },
+    {
+     "track": "drums",
+     "name": "groove 2",
+     "beat": "sixteenths",
+     "when": "zone/speed > 0.25 and groove is 2",
+     "rows": {
+      "kick": "x... ..x. x... ....",
+      "snare": ".... x... .... x..o"
+     },
+     "endWith": {
+      "beat": "sixteenths",
+      "rows": {
+       "kick": "x... .... .... ....",
+       "snare": ".... x... x.xx x.x."
+      }
+     }
+    },
+    {
+     "track": "drums",
+     "name": "groove 3",
+     "beat": "sixteenths",
+     "when": "zone/speed > 0.25 and groove is 3",
+     "rows": {
+      "kick": "x..x ..x. x... ..x.",
+      "snare": ".... x... .o.. x...",
+      "tom-mid": ".... .... .... ....",
+      "tom-floor": ".... .... .... ...."
+     },
+     "endWith": {
+      "beat": "sixteenths",
+      "rows": {
+       "kick": "x... .... x... ....",
+       "snare": ".... .... .... ....",
+       "tom-mid": "x.x. x.x. .... ....",
+       "tom-floor": ".... .... x.x. xxxx"
+      }
+     }
+    },
+    {
+     "track": "hats",
+     "beat": "sixteenths",
+     "rows": {
+      "hat-closed": "x.xx x.xx x.xx x.x."
+     },
+     "level": "zone/speed"
+    },
+    {
+     "track": "bass",
+     "name": "bounce",
+     "pattern": "palm-ridge/bass-cruise",
+     "overChords": true,
+     "when": "zone/speed > 0.25"
+    },
+    {
+     "track": "bass",
+     "name": "held",
+     "pattern": "palm-ridge/bass-long",
+     "overChords": true,
+     "when": "not zone/speed > 0.25"
+    },
+    {
+     "track": "lead",
+     "name": "cruise-a",
+     "pattern": "palm-ridge/cruise-a",
+     "onPhrase": true,
+     "when": "phrase is 1"
+    },
+    {
+     "track": "harmony",
+     "name": "harmony-a",
+     "pattern": "palm-ridge/harmony-a",
+     "onPhrase": true,
+     "when": "zone/act is Act2 and phrase is 1"
+    },
+    {
+     "track": "lead",
+     "name": "cruise-b",
+     "pattern": "palm-ridge/cruise-b",
+     "onPhrase": true,
+     "when": "phrase is 2"
+    },
+    {
+     "track": "harmony",
+     "name": "harmony-b",
+     "pattern": "palm-ridge/harmony-b",
+     "onPhrase": true,
+     "when": "zone/act is Act2 and phrase is 2"
+    },
+    {
+     "track": "lead-low",
+     "name": "cruise-a",
+     "pattern": "palm-ridge/cruise-a",
+     "onPhrase": true,
+     "when": "phrase is 1"
+    },
+    {
+     "track": "lead-low",
+     "name": "cruise-b",
+     "pattern": "palm-ridge/cruise-b",
+     "onPhrase": true,
+     "when": "phrase is 2"
+    },
+    {
+     "track": "stabs",
+     "strum": "sixteenths",
+     "notes": "..D_ ..D_ ..D_ ..D_",
+     "voicing": "close",
+     "spread": 0,
+     "when": "zone/act is Act1"
+    },
+    {
+     "track": "chime",
+     "pattern": "palm-ridge/chimes",
+     "overChords": true,
+     "when": "zone/act is Act2"
+    },
+    {
+     "track": "arps",
+     "pattern": "palm-ridge/arps",
+     "overChords": true,
+     "when": "zone/speed > 0.6"
+    }
+   ],
+   "exits": [
+    {
+     "when": "zone/underwater > 0.5",
+     "then": "dive"
+    },
+    {
+     "when": "zone/speed > 0.85",
+     "then": "boost"
+    },
+    {
+     "when": "pass < 2",
+     "then": "cruise"
+    },
+    {
+     "then": "hilltop"
+    }
+   ]
+  },
+  {
+   "name": "hilltop",
+   "bars": 8,
+   "chords": "VI | IV | I | V | VI | IV | II | V",
+   "about": "The second tune from the relative minor, with a counter-line in Act 2; a tom fill back into the cruise",
+   "parts": [
+    {
+     "track": "drums",
+     "beat": "sixteenths",
+     "when": "zone/speed > 0.25",
+     "rows": {
+      "kick": "x... ..x. x... ....",
+      "snare": ".... x... .... x...",
+      "tom-mid": ".... .... .... ....",
+      "tom-floor": ".... .... .... ...."
+     },
+     "endWith": {
+      "beat": "sixteenths",
+      "rows": {
+       "kick": "x... .... .... ....",
+       "snare": "x.x. x.x. .... ....",
+       "tom-mid": ".... .... xxxx ....",
+       "tom-floor": ".... .... .... xxxx"
+      }
+     }
+    },
+    {
+     "track": "drums",
+     "beat": "sixteenths",
+     "when": "not zone/speed > 0.25",
+     "rows": {
+      "kick": "x... .... .... ..x.",
+      "snare": ".... .... x... ...."
+     }
+    },
+    {
+     "track": "hats",
+     "beat": "sixteenths",
+     "rows": {
+      "hat-closed": "x.x. x.x. x.x. x.x."
+     },
+     "level": "zone/speed"
+    },
+    {
+     "track": "bass",
+     "pattern": "palm-ridge/bass-hill",
+     "overChords": true
+    },
+    {
+     "track": "lead",
+     "name": "hilltop",
+     "pattern": "palm-ridge/hilltop",
+     "onPhrase": true
+    },
+    {
+     "track": "harmony",
+     "name": "hilltop-harmony",
+     "pattern": "palm-ridge/hilltop-harmony",
+     "onPhrase": true,
+     "when": "zone/act is Act2"
+    },
+    {
+     "track": "lead-low",
+     "name": "hilltop",
+     "pattern": "palm-ridge/hilltop",
+     "onPhrase": true
+    },
+    {
+     "track": "stabs",
+     "strum": "sixteenths",
+     "notes": "D_.. ..D_ ..D_ ....",
+     "voicing": "close",
+     "spread": 0
+    },
+    {
+     "track": "counter",
+     "line": "eighths",
+     "notes": "3 . 5 . 1' . 5 .",
+     "overChords": true,
+     "when": "zone/act is Act2"
+    }
+   ],
+   "exits": [
+    {
+     "when": "zone/underwater > 0.5",
+     "then": "dive"
+    },
+    {
+     "then": "cruise"
+    }
+   ]
+  },
+  {
+   "name": "boost",
+   "bars": 4,
+   "chords": "I | bVIIM | IV | V",
+   "about": "Top speed (over 0.85): four on the floor, the bass in octaves, the tune as accented arpeggios and a tom run home. Up to four times while the speed holds",
+   "parts": [
+    {
+     "track": "drums",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x... x... x... x...",
+      "snare": ".... X... .... X...",
+      "tom-mid": ".... .... .... ....",
+      "tom-floor": ".... .... .... ...."
+     },
+     "endWith": {
+      "beat": "sixteenths",
+      "rows": {
+       "kick": "x... x... x... x...",
+       "snare": "..xx ..xx .... ....",
+       "tom-mid": "xx.. xx.. xx.. ....",
+       "tom-floor": ".... .... ..xx XXXX"
+      }
+     },
+     "velocity": 0.8
+    },
+    {
+     "track": "hats",
+     "beat": "sixteenths",
+     "rows": {
+      "hat-closed": "xoxo xoxo xoxo xoxo"
+     }
+    },
+    {
+     "track": "bass",
+     "pattern": "palm-ridge/bass-pump",
+     "overChords": true
+    },
+    {
+     "track": "lead",
+     "name": "boost",
+     "pattern": "palm-ridge/boost",
+     "onPhrase": true
+    },
+    {
+     "track": "lead-low",
+     "name": "boost",
+     "pattern": "palm-ridge/boost",
+     "onPhrase": true
+    },
+    {
+     "track": "arps",
+     "pattern": "palm-ridge/arps",
+     "overChords": true
+    }
+   ],
+   "exits": [
+    {
+     "when": "zone/speed > 0.85 and pass < 4",
+     "then": "boost"
+    },
+    {
+     "then": "cruise"
+    }
+   ]
+  },
+  {
+   "name": "dive",
+   "bars": 2,
+   "chords": "IV | bVIIM",
+   "about": "Into the water: chimes falling over a lone kick, into the lagoon. The muffle itself follows the underwater cue as it moves",
+   "parts": [
+    {
+     "track": "drums",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x... .... .... ....",
+      "tom-floor": ".... .... x... ...."
+     }
+    },
+    {
+     "track": "bass",
+     "pattern": "palm-ridge/bass-long",
+     "overChords": true
+    },
+    {
+     "track": "chime",
+     "line": "sixteenths",
+     "notes": "5' 3' 1' 5 3 1 5, . . . . . . . . . | 5' 3' 1' 5 3 1 5, . . . . . . . . .",
+     "overChords": true
+    }
+   ],
+   "exits": [
+    {
+     "then": "lagoon"
+    }
+   ]
+  },
+  {
+   "name": "lagoon",
+   "bars": 8,
+   "chords": "IV | I | VI | V | IV | I | II | V",
+   "about": "Under the water (over 0.5): the pad holds the chords, chimes bubble, the harmony voice sings long notes with a wider vibrato, and Act 2 adds a slow counter-line. Surfaces under 0.5",
+   "parts": [
+    {
+     "track": "drums",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x... .... .... ....",
+      "tom-floor": ".... .... .... ..x."
+     },
+     "velocity": 0.55
+    },
+    {
+     "track": "bass",
+     "pattern": "palm-ridge/bass-long",
+     "overChords": true,
+     "velocity": 0.7
+    },
+    {
+     "track": "pad",
+     "strum": "sixteenths",
+     "notes": "D... .... .... ....",
+     "voicing": "close"
+    },
+    {
+     "track": "chime",
+     "line": "sixteenths",
+     "notes": "1 . 5 . 1' . . . 3' . 1' . . . 5 .",
+     "overChords": true,
+     "velocity": 0.6
+    },
+    {
+     "track": "harmony",
+     "name": "lagoon",
+     "pattern": "palm-ridge/lagoon",
+     "onPhrase": true
+    },
+    {
+     "track": "counter",
+     "line": "quarters",
+     "notes": "1 . 3 .",
+     "overChords": true,
+     "when": "zone/act is Act2"
+    }
+   ],
+   "exits": [
+    {
+     "when": "zone/underwater < 0.5",
+     "then": "surface"
+    },
+    {
+     "then": "lagoon"
+    }
+   ]
+  },
+  {
+   "name": "surface",
+   "bars": 2,
+   "chords": "V | V",
+   "about": "Breaking the surface: a tom roll back into the cruise",
+   "parts": [
+    {
+     "track": "drums",
+     "beat": "sixteenths",
+     "rows": {
+      "kick": "x... x... x... x... | x... x... x... x...",
+      "snare": "3.3. 4.4. 5.5. 6.6. | .... .... .... ....",
+      "tom-mid": ".... .... .... .... | 7777 8888 .... ....",
+      "tom-floor": ".... .... .... .... | .... .... 9999 XXXX"
+     }
+    },
+    {
+     "track": "bass",
+     "pattern": "palm-ridge/bass-pump",
+     "overChords": true
+    },
+    {
+     "track": "arps",
+     "pattern": "palm-ridge/arps",
+     "overChords": true
+    }
+   ],
+   "exits": [
+    {
+     "then": "cruise"
+    }
+   ]
+  }
+ ]
+}

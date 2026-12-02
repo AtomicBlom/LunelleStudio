@@ -1,0 +1,7 @@
+{
+ "format": "lunelle-pattern/1",
+ "kind": "line",
+ "about": "Accented arpeggios for top speed",
+ "step": "sixteenths",
+ "notes": "^1' . 5 . ^3' . 1' . 5' - 3' . 1' - 5 . | ^b7 . 4 . ^2' . b7 . 4' - 2' . b7 - 4 . | ^1' . 6 . ^4' . 1' . 6' - 4' . 1' - 6 . | ^2' . 7 . ^5' . 2' . 7 - 5 . 2' 3' 4' #4'"
+}

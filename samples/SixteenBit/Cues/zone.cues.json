@@ -1,0 +1,31 @@
+{
+ "format": "lunelle-cues/1",
+ "namespace": "zone",
+ "about": "What a level tells its music",
+ "cues": [
+  {
+   "name": "speed",
+   "initial": 0.5,
+   "about": "How fast the player is going: 0 standing, 1 flat out"
+  },
+  {
+   "name": "underwater",
+   "initial": 0,
+   "about": "1 while the player is under water"
+  },
+  {
+   "name": "act",
+   "options": [
+    {
+     "name": "Act1",
+     "about": "The first act: the plainer arrangement"
+    },
+    {
+     "name": "Act2",
+     "about": "The second act: harmonies and counter-lines"
+    }
+   ],
+   "initial": "Act1"
+  }
+ ]
+}

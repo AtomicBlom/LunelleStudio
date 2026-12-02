@@ -19,6 +19,9 @@ public sealed class RollViewModel : ViewModel
 	private JsonObject? _part;
 	private NotationText? _line;
 	private (int Start, int Row, int Grab, bool Resize)? _drag;
+	// While a drag holds a note past the part's end: how far past (0 while it doesn't), and whether it slid before the drag
+	private int _tiedOver;
+	private bool _slidBefore;
 
 	internal RollViewModel(Workbench workbench)
 	{
@@ -48,7 +51,7 @@ public sealed class RollViewModel : ViewModel
 	/// <summary>How the roll is worked with the pointer, for the kind of part it shows.</summary>
 	public string Hint => Kind switch
 	{
-		RollKind.Line => "Click to add a note; click above or below where notes start to stack a chord. Drag a note's end to lengthen it (and its chord), or its body to move it. Right-click or double-click to delete. The section's chord notes are highlighted, the root brightest.",
+		RollKind.Line => "Click to add a note; click above or below where notes start to stack a chord. Drag a note's end to lengthen it (and its chord), or past the last step to tie it into what the track plays next; its body to move it. Right-click or double-click to delete. The section's chord notes are highlighted, the root brightest.",
 		RollKind.Beat => "Click a step to cycle it: x hit, X accent, o ghost note, off.",
 		RollKind.Strum => "Click a step to cycle it: D down, U up, d and u soft, x muted, _ stop, off. Each stroke plays the chord at that step.",
 		_ => "",
@@ -158,6 +161,50 @@ public sealed class RollViewModel : ViewModel
 	/// </summary>
 	internal (Func<int, object> ChordAt, Func<int, int, int> Tone)? Chords { get; set; }
 
+	/// <summary>
+	/// Where the track's note effects copy each note (<c>noteEffects</c>' doubles): how many steps after it, and how many
+	/// semitones moved. Set before <see cref="Show"/>.
+	/// </summary>
+	internal IReadOnlyList<(double Steps, int Semitones)> CopyShifts { get; set; } = [];
+
+	/// <summary>
+	/// The copies of a line's notes its track plays (<see cref="CopyShifts"/>), to draw but not edit: the step each starts
+	/// at (a fraction where a copy falls between steps), its length in steps, and its row from the top. A copy past the
+	/// part's end comes round to its start, as the part plays again; one moved by semitones that aren't whole degrees
+	/// takes the row nearest.
+	/// </summary>
+	public IReadOnlyList<(double Step, double Length, int Row)> Copies { get; private set; } = [];
+
+	// The copies of the notes shown, by CopyShifts
+	private IReadOnlyList<(double Step, double Length, int Row)> FindCopies()
+	{
+		if (Kind != RollKind.Line || CopyShifts.Count == 0 || Steps == 0)
+			return [];
+		var found = new List<(double, double, int)>();
+		foreach (var (step, length, row, _) in Notes)
+			foreach (var (steps, semitones) in CopyShifts)
+			{
+				// Rows are degrees: an octave's 12 semitones are 7 of them
+				var at = row - (int)Math.Round(semitones * 7d / 12d);
+				if (at < 0 || at >= Rows.Count)
+					continue;
+				var start = (step + steps) % Steps;
+				var first = Math.Min(length, Steps - start);
+				found.Add((start, first, at));
+				if (first < length)
+					found.Add((0d, length - first, at));
+			}
+		return found;
+	}
+
+	/// <summary>
+	/// Ties a note held past the part's end into what its track plays next (a <c>-5</c> and its holds there, the note
+	/// itself marked <c>5~</c> by the roll): the note, and how many steps past the end it is held, 0 to take the tie out
+	/// again. Why it can't, or null. Null while the roll shows what can't be tied (a fill, a piece, a lead-in). Set before
+	/// <see cref="Show"/>.
+	/// </summary>
+	internal Func<NoteToken, int, string?>? TieOut { get; set; }
+
 	/// <summary>A line's rows that are in the chord over each stretch of steps it sounds for: from, to (past the last), row from the top, whether the root.</summary>
 	public IReadOnlyList<(int From, int To, int Row, bool Root)> ChordTones { get; private set; } = [];
 
@@ -257,6 +304,7 @@ public sealed class RollViewModel : ViewModel
 	private void Bump()
 	{
 		ChordTones = Kind == RollKind.Line ? FindChordTones() : [];
+		Copies = FindCopies();
 
 		Changed(nameof(IsEditable));
 		Changed(nameof(IsLine));
@@ -314,11 +362,38 @@ public sealed class RollViewModel : ViewModel
 	{
 		if (_drag is not { } drag || _line is null)
 			return;
+		var past = step;
 		step = Math.Clamp(step, 0, Steps - 1);
 		row = Math.Clamp(row, 0, Rows.Count - 1);
 		var toRow = _highRow - row;
 		if (drag.Resize && toRow == drag.Row)
 		{
+			// Held past the end, the note runs to it, slides out of it, and the track's next part carries it on
+			if (past >= Steps && TieOut is { } tie && NoteOn(drag.Start, drag.Row) is { } note)
+			{
+				var over = past - Steps + 1;
+				if (over == _tiedOver)
+					return;
+				if (_tiedOver == 0)
+					_slidBefore = note.Slide;
+				// Where it can't be tied, it is held to the end and no further
+				if (tie(note with { Slide = false, Accent = false, Tie = false }, over) is { } why)
+				{
+					_workbench.ViewModel.Notice = why;
+					EditNotes(text => RollEdits.Resize(text, drag.Start, step), characters: false);
+					return;
+				}
+				_tiedOver = over;
+				var last = Steps - 1;
+				EditNotes(text =>
+				{
+					RollEdits.Resize(text, drag.Start, last);
+					RollEdits.Change(text, drag.Start, n => n with { Slide = true }, drag.Row);
+				}, characters: false);
+				return;
+			}
+			if (_tiedOver > 0)
+				Untie(drag.Start, drag.Row);
 			if (step >= drag.Start)
 				EditNotes(text => RollEdits.Resize(text, drag.Start, step), characters: false);
 			return;
@@ -332,12 +407,28 @@ public sealed class RollViewModel : ViewModel
 		Bump();
 	}
 
+	// The tie a drag made taken out: the next part as it was, the note sliding or not as it did
+	private void Untie(int start, int row)
+	{
+		TieOut?.Invoke(default, 0);
+		_tiedOver = 0;
+		var slid = _slidBefore;
+		EditNotes(text => RollEdits.Change(text, start, n => n with { Slide = slid }, row), characters: false);
+	}
+
+	// The note on `row` starting at `start`, or null
+	private NoteToken? NoteOn(int start, int row) =>
+		_line is { } line && (uint)start < (uint)line.Count && NoteToken.ParseStack(line[start]) is { } stack
+			? stack.FirstOrDefault(n => n.Row == row) is var found && found.Row == row && stack.Contains(found) ? found : null
+			: null;
+
 	/// <summary>The button let go: a drag's edits end, to undo as one.</summary>
 	public void Release()
 	{
 		if (_drag is null)
 			return;
 		_drag = null;
+		_tiedOver = 0;
 		_gesture?.Invoke(0);
 	}
 
@@ -442,6 +533,12 @@ public sealed class RollViewModel : ViewModel
 
 	/// <summary>Gives the place the piece shown is played from a copy of its pattern, its own to change.</summary>
 	public ICommand MakeUniqueCommand => field ??= new ActionCommand(() => _workbench.ViewModel.Notice = _workbench.MakePieceUnique() ?? "");
+
+	/// <summary>Whether what it shows is written where it plays, so it can be made one of the song's own patterns.</summary>
+	public bool CanNamePiece { get; internal set => Set(ref field, value); }
+
+	/// <summary>Makes what it shows one of the song's own patterns, which its place then plays by name.</summary>
+	public ICommand NamePieceCommand => field ??= new ActionCommand(() => _workbench.ViewModel.Notice = _workbench.NameRollPiece() ?? _workbench.ViewModel.Notice);
 
 	/// <summary>Writes the pattern the part plays into it, to edit its notes.</summary>
 	public ICommand DetachCommand => field ??= new ActionCommand(() => _workbench.ViewModel.Notice = _workbench.DetachSelected() ?? "");

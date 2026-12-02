@@ -331,18 +331,26 @@ public sealed partial class Workbench
 			return "This part is defined in code, so its lead-in is written there.";
 		if (part["leadIn"] is not null)
 			return "This part has a lead-in already.";
-		var kind = part["line"] is not null ? "line" : part["beat"] is not null ? "beat" : part["strum"] is not null ? "strum" : null;
-		if (kind is null || GridOf(placement) is not { } grid)
+		// Written like the part, or for a part of pieces like its first
+		var source = part;
+		if (part["play"] is JsonArray { Count: > 0 } items && JsonNode.Parse(_editor.Text) is JsonObject root)
+		{
+			string? pattern = null, option = null;
+			if (ItemContent(root, items[0], [], ref pattern, ref option, 1) is { } first)
+				source = first;
+		}
+		var kind = source["line"] is not null ? "line" : source["beat"] is not null ? "beat" : source["strum"] is not null ? "strum" : null;
+		if (kind is null || source[kind]?.GetValue<string>() is not { } grid)
 			return "This kind of part can't be given a lead-in here.";
-		var step = GridTicks(grid.Grid);
+		var step = GridTicks(grid);
 		var ticksPerBar = placement.Section.Song.Meter.TicksPerBar;
 		var (perBar, perBeat) = (ticksPerBar / step, Ticks.PerBeat / step);
 		var rests = Enumerable.Repeat(".", perBar).ToList();
-		var leadIn = new JsonObject { [kind] = grid.Grid };
+		var leadIn = new JsonObject { [kind] = grid };
 		if (kind == "beat")
 		{
 			var rows = new JsonObject();
-			foreach (var (piece, _) in part["rows"] as JsonObject ?? [])
+			foreach (var (piece, _) in source["rows"] as JsonObject ?? [])
 				rows[piece] = RollEdits.Write(rests, perBar, perBeat, characters: true);
 			leadIn["rows"] = rows;
 		}
@@ -350,7 +358,7 @@ public sealed partial class Workbench
 		{
 			leadIn["notes"] = RollEdits.Write(rests, perBar, perBeat, characters: kind == "strum");
 			foreach (var key in new[] { "overChords", "octave", "voicing", "spread" })
-				if (part[key] is { } value)
+				if (source[key] is { } value)
 					leadIn[key] = value.DeepClone();
 		}
 		EditPart(section, index, p => p["leadIn"] = leadIn);

@@ -821,6 +821,8 @@ public class RollTests
 		var clips = model.Tracks[0].Placements;
 		clips.Count.ShouldBe(2);
 		clips.Select(c => c.When).ShouldBe(["end is 1", "end is 2"]);
+		// Its pieces' edges: a (1 bar), two (2), the ending (1)
+		clips[0].PieceEdges.ShouldBe([Ticks.PerBeat * 4, Ticks.PerBeat * 12]);
 
 		// Bar 3 is b, inside "two", the song's own pattern
 		rig.Workbench.SelectPlacement(clips[0], 2);
@@ -935,5 +937,244 @@ public class RollTests
 		bench.SongPatterns().Single(p => p.Name == "opening").Uses.ShouldBe(0);
 		bench.DeleteSongPattern("opening").ShouldBeNull();
 		File()["patterns"]!.AsObject().Select(p => p.Key).ShouldBe(["b", "e1", "e2", "two"]);
+	}
+
+	[Test]
+	public void A_tracks_note_effect_copies_are_drawn_beside_the_notes_they_copy_coming_round_past_the_end()
+	{
+		using var rig = new Rig(file: """
+			{
+			  "format": "lunelle-song/3",
+			  "tempo": 120,
+			  "tracks": [{ "name": "lead", "patch": "click",
+			    "noteEffects": [{ "fx": "double", "copies": [{ "time": "1/8", "transpose": 12 }, { "time": "1/2", "to": "echo" }] }] },
+			    { "name": "echo", "patch": "click" }],
+			  "sections": [{ "name": "verse", "bars": 1, "parts": [{ "track": "lead", "name": "tune", "line": "quarters", "notes": "1 . . 3" }] }]
+			}
+			""");
+		var model = rig.Workbench.ViewModel;
+		model.Tracks[0].Placements[0].Select();
+		var roll = model.Roll;
+		var notes = roll.Notes;
+		// An eighth after each quarter-note, an octave (7 degrees) up; the copy the echo track plays isn't this track's
+		roll.Copies.ShouldBe([
+			(0.5, 1d, notes[0].Row - 7),
+			(3.5, 0.5, notes[1].Row - 7),
+			(0d, 0.5, notes[1].Row - 7),
+		]);
+	}
+
+	[Test]
+	public void A_tracks_note_effects_are_edited_as_one_list_its_own_humanise_first_and_checked_before_they_are_written()
+	{
+		using var rig = new Rig(file: """
+			{
+			  "format": "lunelle-song/3",
+			  "tempo": 120,
+			  "tracks": [{ "name": "lead", "patch": "click", "humanise": { "ms": 5, "velocity": 0.1 } }, { "name": "echo", "patch": "click" }],
+			  "sections": [{ "name": "verse", "bars": 1, "parts": [{ "track": "lead", "name": "tune", "line": "quarters", "notes": "1 . . 3" }] }]
+			}
+			""");
+		var bench = rig.Workbench;
+		JsonObject Lead() => (JsonObject)JsonNode.Parse(bench.Editor!.Text)!["tracks"]![0]!;
+		var effects = bench.TrackNoteEffects("lead");
+		effects.Count.ShouldBe(1);
+		effects[0]!["fx"]!.GetValue<string>().ShouldBe("humanise");
+		effects[0]!["ms"]!.GetValue<double>().ShouldBe(5);
+
+		// Refused, and nothing written: a time that isn't one, a copy to itself, a second humanise
+		var before = bench.Editor!.Text;
+		bench.EditNoteEffects("lead", list => list.Add(new JsonObject { ["fx"] = "double", ["copies"] = new JsonArray(new JsonObject { ["time"] = "soon" }) })).ShouldNotBeNull();
+		bench.EditNoteEffects("lead", list => list.Add(new JsonObject { ["fx"] = "double", ["copies"] = new JsonArray(new JsonObject { ["time"] = "1/8", ["to"] = "lead" }) })).ShouldNotBeNull();
+		bench.EditNoteEffects("lead", list => list.Add(new JsonObject { ["fx"] = "humanise" })).ShouldNotBeNull();
+		bench.Editor!.Text.ShouldBe(before);
+
+		// A double added, then humanise moved after it: one list, the track's own humanise gone
+		bench.EditNoteEffects("lead", list => list.Add(new JsonObject { ["fx"] = "double", ["copies"] = new JsonArray(new JsonObject { ["time"] = "1/8", ["transpose"] = 12 }) })).ShouldBeNull();
+		bench.EditNoteEffects("lead", list =>
+		{
+			var humanise = list[0];
+			list.RemoveAt(0);
+			list.Add(humanise);
+		}).ShouldBeNull();
+		var lead = Lead();
+		lead["humanise"].ShouldBeNull();
+		lead["noteEffects"]!.AsArray().Select(e => e!["fx"]!.GetValue<string>()).ShouldBe(["double", "humanise"]);
+
+		// The song plays it: the roll draws its copies (the last note's comes round to the start)
+		var model = bench.ViewModel;
+		model.Tracks[0].Placements[0].Select();
+		model.Roll.Copies.Count.ShouldBe(3);
+
+		// All taken out, the track has none
+		bench.EditNoteEffects("lead", list => list.Clear()).ShouldBeNull();
+		Lead()["noteEffects"].ShouldBeNull();
+	}
+
+	[Test]
+	public void A_note_dragged_past_its_parts_end_is_tied_into_the_next_sections_part_and_untied_when_it_comes_back()
+	{
+		using var rig = new Rig(file: """
+			{
+			  "format": "lunelle-song/3",
+			  "tempo": 120,
+			  "tracks": [{ "name": "lead", "patch": "click" }],
+			  "sections": [
+			    { "name": "intro", "bars": 1, "parts": [{ "track": "lead", "name": "a", "line": "quarters", "notes": "1 . . 5" }], "exits": [{ "then": "verse" }] },
+			    { "name": "verse", "bars": 1, "parts": [{ "track": "lead", "name": "b", "line": "quarters", "notes": ". . 3 ." }], "exits": [{ "then": "intro" }] }
+			  ]
+			}
+			""");
+		var bench = rig.Workbench;
+		string Notes(int section) => JsonNode.Parse(bench.Editor!.Text)!["sections"]![section]!["parts"]![0]!["notes"]!.GetValue<string>();
+		var model = bench.ViewModel;
+		model.Tracks[0].Placements[0].Select();
+		var roll = model.Roll;
+		var five = roll.Notes.Single(n => n.Token == "5");
+
+		// Its end dragged two steps past the part's: slides out, and the verse carries it on for those two
+		roll.Press(five.Step, five.Row, secondary: false, twice: false);
+		roll.DragTo(5, five.Row);
+		Notes(0).ShouldBe("1 . . 5~");
+		Notes(1).ShouldBe("-5 - 3 .");
+		roll.DragTo(4, five.Row);
+		Notes(1).ShouldBe("-5 . 3 .");
+		// Back inside, the tie is gone
+		roll.DragTo(3, five.Row);
+		Notes(0).ShouldBe("1 . . 5");
+		Notes(1).ShouldBe(". . 3 .");
+		roll.DragTo(4, five.Row);
+		roll.Release();
+		Notes(0).ShouldBe("1 . . 5~");
+		Notes(1).ShouldBe("-5 . 3 .");
+		roll.Notes.Single(n => n.Token.StartsWith('5')).Token.ShouldBe("5~");
+
+		// Into another note it won't go: held to the end, untied
+		model.Tracks[0].Placements[0].Select();
+		var one = roll.Notes.Single(n => n.Token == "1");
+		roll.Press(one.Step, one.Row, secondary: false, twice: false);
+		roll.DragTo(4, one.Row);
+		roll.Release();
+		Notes(0).ShouldBe("1 - - -");
+		Notes(1).ShouldBe("-5 . 3 .");
+	}
+
+	[Test]
+	public void A_note_tied_out_of_a_part_that_repeats_carries_into_its_own_start_and_into_the_next_section()
+	{
+		using var rig = new Rig(file: """
+			{
+			  "format": "lunelle-song/3",
+			  "tempo": 120,
+			  "tracks": [{ "name": "lead", "patch": "click" }],
+			  "sections": [
+			    { "name": "intro", "bars": 2, "parts": [{ "track": "lead", "name": "a", "line": "quarters", "notes": ". . . 5" }], "exits": [{ "then": "verse" }] },
+			    { "name": "verse", "bars": 1, "parts": [{ "track": "lead", "name": "b", "line": "quarters", "notes": ". . 3 ." }], "exits": [{ "then": "intro" }] }
+			  ]
+			}
+			""");
+		var bench = rig.Workbench;
+		string Notes(int section) => JsonNode.Parse(bench.Editor!.Text)!["sections"]![section]!["parts"]![0]!["notes"]!.GetValue<string>();
+		var model = bench.ViewModel;
+		model.Tracks[0].Placements[0].Select();
+		var roll = model.Roll;
+		var five = roll.Notes.Single(n => n.Token == "5");
+		roll.Press(five.Step, five.Row, secondary: false, twice: false);
+		roll.DragTo(4, five.Row);
+		roll.Release();
+		Notes(0).ShouldBe("-5 . . 5~");
+		Notes(1).ShouldBe("-5 . 3 .");
+	}
+
+	[Test]
+	public void A_parts_notes_or_a_piece_written_where_it_plays_is_made_a_song_pattern_played_there_by_name()
+	{
+		using var rig = new Rig(file: LeadIns);
+		var bench = rig.Workbench;
+		JsonObject File() => (JsonObject)JsonNode.Parse(bench.Editor!.Text)!;
+		var model = bench.ViewModel;
+
+		// The verse's melody: its notes out to a pattern, the part playing it, its lead-in kept
+		model.Tracks[0].Cells[1].Placements[0].Select();
+		model.Roll.CanNamePiece.ShouldBeTrue();
+		bench.NameRollPiece().ShouldBeNull();
+		var file = File();
+		var part = file["sections"]![1]!["parts"]![0]!;
+		part["play"]!.AsArray().Select(p => p!.GetValue<string>()).ShouldBe(["melody-verse"]);
+		part["notes"].ShouldBeNull();
+		part["leadIn"].ShouldNotBeNull();
+		file["patterns"]!["melody-verse"]!["notes"]!.GetValue<string>().ShouldBe("1 3 5 3 | 5 . . .");
+		// Now a piece of a pattern, which it can't be made again
+		model.Roll.Title.ShouldBe("melody · verse · bars 1–2 · pattern melody-verse");
+		model.Roll.CanNamePiece.ShouldBeFalse();
+
+		// Its lead-in, written where it plays, named too
+		model.Tracks[0].Cells[1].Placements[0].SelectLeadIn();
+		bench.NameRollPiece().ShouldBeNull();
+		file = File();
+		file["sections"]![1]!["parts"]![0]!["leadIn"]!.GetValue<string>().ShouldBe("melody-verse-lead-in");
+		file["patterns"]!["melody-verse-lead-in"]!["notes"]!.GetValue<string>().ShouldBe(". . 5 6");
+		model.Roll.Title.ShouldBe("melody · lead-in into verse · pattern melody-verse-lead-in");
+
+		// A part of pieces takes a new lead-in written like its first piece
+		model.Tracks[0].Cells[1].Placements[0].RemoveLeadIn();
+		model.Tracks[0].Cells[1].Placements[0].AddLeadIn().ShouldBeNull();
+		var leadIn = File()["sections"]![1]!["parts"]![0]!["leadIn"]!;
+		leadIn["line"]!.GetValue<string>().ShouldBe("quarters");
+		leadIn["notes"]!.GetValue<string>().ShouldBe(". . . .");
+	}
+
+	[Test]
+	public void A_place_that_repeats_a_shared_pattern_is_made_unique_with_a_copy_under_a_new_name_still_repeated()
+	{
+		using var rig = new Rig(file: """
+			{
+			  "format": "lunelle-song/3",
+			  "tempo": 120,
+			  "tracks": [{ "name": "lead", "patch": "click" }],
+			  "patterns": { "a": { "line": "quarters", "notes": "1 3 5 3" } },
+			  "sections": [
+			    { "name": "verse", "bars": 3, "parts": [{ "track": "lead", "name": "melody", "play": ["a", { "pattern": "a", "times": 2 }] }] }
+			  ]
+			}
+			""");
+		var bench = rig.Workbench;
+		var model = bench.ViewModel;
+		bench.SelectPlacement(model.Tracks[0].Placements[0], 2);
+		model.Roll.CanMakeUnique.ShouldBeTrue();
+		bench.MakePieceUnique().ShouldBeNull();
+		var file = (JsonObject)JsonNode.Parse(bench.Editor!.Text)!;
+		var play = file["sections"]![0]!["parts"]![0]!["play"]!;
+		play[0]!.GetValue<string>().ShouldBe("a");
+		play[1]!["pattern"]!.GetValue<string>().ShouldBe("a-2");
+		play[1]!["times"]!.GetValue<int>().ShouldBe(2);
+		file["patterns"]!["a-2"]!["notes"]!.GetValue<string>().ShouldBe("1 3 5 3");
+		model.Roll.Title.ShouldBe("melody · verse · bar 3 · pattern a-2");
+	}
+
+	[Test]
+	public void A_lead_in_a_variation_chooses_is_drawn_for_each_option_and_opens_as_that_option_plays_it()
+	{
+		using var rig = new Rig(file: """
+			{
+			  "format": "lunelle-song/3",
+			  "tempo": 120,
+			  "tracks": [{ "name": "lead", "patch": "click" }],
+			  "variations": [{ "name": "way", "options": 2, "pick": "cycle" }],
+			  "sections": [
+			    { "name": "intro", "bars": 1, "parts": [{ "track": "lead", "name": "pad", "line": "quarters", "notes": "1 . . ." }] },
+			    { "name": "verse", "bars": 1, "parts": [{ "track": "lead", "name": "melody", "line": "quarters", "notes": "1 3 5 3",
+			        "leadIn": { "play": [{ "variation": "way", "options": [{ "line": "quarters", "notes": ". . 5 6" }, { "line": "quarters", "notes": ". . . 7" }] }] } }],
+			      "exits": [{ "then": "intro" }] }
+			  ]
+			}
+			""");
+		var model = rig.Workbench.ViewModel;
+		var leadIns = model.Tracks[0].Cells[0].LeadIns;
+		leadIns.Count.ShouldBe(2);
+		leadIns.Select(c => c.LeadInNotes.Count).ShouldBe([2, 1]);
+		leadIns[1].SelectLeadIn();
+		model.Roll.Title.ShouldBe("melody · lead-in into verse · way is 2");
+		model.Roll.Notes.Select(n => n.Token).ShouldBe(["7"]);
 	}
 }

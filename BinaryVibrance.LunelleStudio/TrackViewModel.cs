@@ -116,6 +116,18 @@ public sealed class TrackViewModel : ViewModel
 	/// <summary>Takes it out of the song, with everything it plays.</summary>
 	public void Delete() => _workbench.DeleteTrack(Name);
 
+	/// <summary>Its note effects as its song's file has them, in the order they run (a copy, to read).</summary>
+	public System.Text.Json.Nodes.JsonArray NoteEffects => _workbench.TrackNoteEffects(Name);
+
+	/// <summary>Changes its note effects, checked before they are written; why they can't be, or null.</summary>
+	public string? EditNoteEffects(Action<System.Text.Json.Nodes.JsonArray> change) => _workbench.EditNoteEffects(Name, change);
+
+	/// <summary>The level cues a copy's level, detune or pan can follow, by the name a song file gives them.</summary>
+	public IReadOnlyList<string> LevelCues => [.. _workbench.ConditionCues.OfType<BinaryVibrance.Lunelle.Music.Cue>().Select(c => c.Name)];
+
+	/// <summary>The song's other tracks, which a copy can be sent to.</summary>
+	public IReadOnlyList<string> OtherTracks => [.. _workbench.ViewModel.Tracks.Select(t => t.Name).Where(n => n != Name)];
+
 	/// <summary>Adds a part for it in a section, chosen at once: a melody, a bass line over the chords, or a strum (a kit's is a beat).</summary>
 	public void AddPart(int section, NewPartKind kind = NewPartKind.Melody) => _workbench.AddPart(section, Name, kind);
 

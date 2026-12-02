@@ -33,6 +33,12 @@ public sealed class PlacementViewModel : ViewModel
 	/// <summary>The option (from 1) of <see cref="Variation"/> it shows; 0 for none.</summary>
 	internal int Option { get; init; }
 
+	/// <summary>
+	/// Where one piece of its <c>play</c> list gives way to the next, in ticks into a pass of it (the pass's own start and
+	/// end left out); empty for a part that isn't a list of pieces.
+	/// </summary>
+	public IReadOnlyList<int> PieceEdges { get; internal init; } = [];
+
 	/// <summary>Whether the option it shows is the one its variation has picked; true for a part drawn whole.</summary>
 	internal bool OptionPicked => Variation is null || _workbench.Player.Get(Variation) == Option;
 
@@ -243,6 +249,9 @@ public sealed class PlacementViewModel : ViewModel
 	/// (the lead-in ends on the bar line into it); empty for none.
 	/// </summary>
 	public IReadOnlyList<PatternNote> LeadInNotes { get; internal init; } = [];
+
+	/// <summary>Whether its lead-in is chosen by the variation whose option it shows, so each option's clip has its own.</summary>
+	public bool LeadInVaries { get; internal init; }
 
 	/// <summary>Whether it has a lead-in: a bar's run into its section, played before it on every arrival.</summary>
 	public bool HasLeadIn => Placement.LeadInPart is not null;

@@ -329,7 +329,7 @@ internal sealed class LaneCell : ContentControl
 
 		var label = new TextBlock
 		{
-			Text = $"{part.Title} · lead-in → {part.SectionName}",
+			Text = $"{part.Title} · lead-in → {part.SectionName}" + (part.LeadInVaries ? $" · {part.When}" : ""),
 			FontSize = 11f,
 			Foreground = Theme.Dim,
 			TextTrimming = TextTrimming.CharacterEllipsis,

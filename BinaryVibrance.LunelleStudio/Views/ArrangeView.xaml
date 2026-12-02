@@ -222,6 +222,8 @@
                                     ToolTipService.ToolTip="Write the pattern's notes into this part, to edit them here for this part alone"><TextBlock Text="Detach pattern" FontSize="12" /></Button>
                             <Button Command="{x:Bind ViewModel.Roll.MakeUniqueCommand, Mode=OneWay}" Visibility="{x:Bind ViewModel.Roll.CanMakeUnique, Mode=OneWay}" Padding="9,4,9,5" Margin="0,0,8,0"
                                     ToolTipService.ToolTip="Write a copy of the song's pattern in here, to change at this place alone; its other places keep the pattern"><TextBlock Text="Make unique" FontSize="12" /></Button>
+                            <Button Command="{x:Bind ViewModel.Roll.NamePieceCommand, Mode=OneWay}" Visibility="{x:Bind ViewModel.Roll.CanNamePiece, Mode=OneWay}" Padding="9,4,9,5" Margin="0,0,8,0"
+                                    ToolTipService.ToolTip="Make these notes one of the song's own patterns, which this place then plays by name and others can too; rename it in the song's inspector"><TextBlock Text="Make song pattern" FontSize="12" /></Button>
                             <Button Command="{x:Bind ViewModel.Roll.ExtractCommand, Mode=OneWay}" Visibility="{x:Bind ViewModel.Roll.CanExtract, Mode=OneWay}" Padding="9,4,9,5" Margin="0,0,8,0"
                                     ToolTipService.ToolTip="Make these notes a pattern of the project's (Patterns/parts/), which this part then plays and others can"><TextBlock Text="Extract pattern" FontSize="12" /></Button>
                             <StackPanel Orientation="Horizontal" Visibility="{x:Bind ViewModel.Roll.CanEject, Mode=OneWay}">

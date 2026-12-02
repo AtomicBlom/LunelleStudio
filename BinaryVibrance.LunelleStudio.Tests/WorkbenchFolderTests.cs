@@ -386,6 +386,61 @@ public class WorkbenchFolderTests
 	}
 
 	[Test]
+	public void A_songs_list_of_pieces_moves_to_the_project_as_a_sequence_with_the_song_patterns_it_names()
+	{
+		var root = Path.Combine(Path.GetTempPath(), "lunelle-studio-own-list-" + Guid.NewGuid().ToString("N")[..8]);
+		var disk = new MemoryFiles();
+		disk.WriteText(Path.Combine(root, MusicFolder.ProjectFileName), Project);
+		disk.WriteText(Path.Combine(root, "Cues", "tunes.cues.json"), Cues);
+		disk.WriteText(Path.Combine(root, "Patches", "tone.patch.json"),
+			PatchFile.Write(PatchSpec.From(Patch.Build("tone", p => p.Out(p.Sine(1f, Env.Adsr(0.005f, 0.1f, 0.6f, 0.1f)))))));
+		var song = Path.Combine(root, "Songs", "tune.song.json");
+		disk.WriteText(song, """
+			{
+			  "format": "lunelle-song/3",
+			  "tempo": 120,
+			  "tracks": [{ "name": "lead", "patch": "tone" }],
+			  "variations": [{ "name": "end", "options": 2, "pick": "cycle" }],
+			  "patterns": {
+			    "hook": { "line": "quarters", "notes": "1 3 5 8" },
+			    "verse": { "play": ["hook", { "pattern": "hook", "times": 2 }] },
+			    "chosen": { "play": [{ "variation": "end", "options": ["hook", "hook"] }] }
+			  },
+			  "sections": [
+			    { "name": "verse", "bars": 3, "parts": [{ "track": "lead", "play": ["verse"] }, { "track": "lead", "play": ["chosen"] }], "exits": [{ "then": "verse" }] }
+			  ]
+			}
+			""");
+		var document = ProjectDocument.Open(disk, root);
+		using var session = new OfflineSession();
+		using var workbench = new Workbench(session.Engine, session.Engine.Master, new WorkbenchCatalog()) { Files = document };
+		using var host = WorkbenchFolder.Open(root, workbench);
+		host.Update();
+		host.Current!.Problems.ShouldBeEmpty();
+
+		// A variation's choice is the song's: it stays
+		workbench.MoveSongPatternToProject("chosen").ShouldNotBeNull();
+
+		var first = host.Current;
+		workbench.MoveSongPatternToProject("verse").ShouldBeNull();
+		var verse = document.ReadText(Path.Combine(root, "Patterns", "verse.pattern.json"));
+		verse.ShouldContain("\"kind\": \"line\"");
+		verse.ShouldContain("\"sequence\"");
+		verse.ShouldContain("\"times\": 2");
+		document.ReadText(Path.Combine(root, "Patterns", "hook.pattern.json")).ShouldContain("\"notes\": \"1 3 5 8\"");
+		var deadline = Stopwatch.StartNew();
+		while (ReferenceEquals(host.Current, first) && deadline.Elapsed < TimeSpan.FromSeconds(10))
+		{
+			host.Update();
+			Thread.Sleep(20);
+		}
+		host.Current!.Problems.ShouldBeEmpty();
+		workbench.ViewModel.LibraryPatterns.Select(p => p.Id).ShouldBe(["hook", "verse"]);
+		// What it named went with it; what still names it finds the project's
+		workbench.SongPatterns().Select(p => p.Name).ShouldBe(["chosen"]);
+	}
+
+	[Test]
 	public void A_songs_own_pattern_moves_to_the_project_and_the_song_plays_it_from_there_by_the_same_name()
 	{
 		var root = Path.Combine(Path.GetTempPath(), "lunelle-studio-own-" + Guid.NewGuid().ToString("N")[..8]);

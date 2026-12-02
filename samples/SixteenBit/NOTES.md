@@ -4,7 +4,7 @@ How this sample came to be, what was measured, and where to go next. Written 202
 
 **Not all of it is in the repository.** The converted songs (`ehz`, `ghz`, `hcz1`, `hcz2`), their voices and kits
 (`Patches/<song>/`, `Kits/<song>-drums`) and the sound-alikes (`jade-coast`, `verdant-valley`) are Sega's music and voice
-data. They're converted from the sonicretro disassemblies with the tools below, and `.gitignore` keeps them out. The
+data. They're converted from the sonicretro disassemblies with the tools below, and are left untracked: don't commit them. The
 repository has what's ours: `ConsoleOutput.cs`, the bonus drums, the two original zone songs (`meadow-run`,
 `palm-ridge`) and the tools. The zone songs play the converted voices and kits by reference, and `Catalog.cs` lists
 every song, so the sample builds only once you've converted the songs (the commands are under "Converting a song" and

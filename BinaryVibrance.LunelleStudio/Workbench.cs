@@ -425,16 +425,27 @@ public sealed partial class Workbench : IDisposable
 			};
 			foreach (var section in song.Sections)
 			{
-				var cell = new LaneCellViewModel(section.Index, ArrangeLayout.SectionWidth(section.Bars)) { Track = row };
+				var cell = new LaneCellViewModel(section.Index, ArrangeLayout.SectionWidth(section.Bars)) { Track = row, Bars = section.Bars };
 				foreach (var placement in section.Placements)
 					if (placement.Track == track)
 					{
-						var clip = Clip(placement);
-						row.Placements.Add(clip);
-						cell.Placements.Add(clip);
+						// A part with variation items: a clip an option, side by side in the segment
+						var variation = ChoosesBy(placement);
+						for (var option = variation is null ? 0 : 1; option <= (variation?.Options ?? 0); option++)
+						{
+							var clip = Clip(placement, variation, option);
+							row.Placements.Add(clip);
+							cell.Placements.Add(clip);
+						}
 					}
 				row.Cells.Add(cell);
 			}
+			// A lead-in is drawn over the end of the section before its own (the last, for the first), where it plays on the
+			// way in; a part drawn a clip an option shows its first option's
+			foreach (var cell in row.Cells)
+				foreach (var clip in cell.Placements)
+					if (clip.HasLeadIn && clip.Option <= 1)
+						row.Cells[(cell.Section + row.Cells.Count - 1) % row.Cells.Count].LeadIns.Add(clip);
 			ViewModel.Tracks.Add(row);
 		}
 		ViewModel.HasTracks = ViewModel.Tracks.Count > 0;
@@ -564,13 +575,15 @@ public sealed partial class Workbench : IDisposable
 			ChoosePatch(index);
 	}
 
-	// A part as a clip in Arrange: everything it plays through its section, what it plays, whether it is the one chosen
-	private PlacementViewModel Clip(Placement placement)
+	// A part as a clip in Arrange: everything it plays through its section, what it plays, whether it is the one chosen. A
+	// part with variation items is a clip an option of its variation (one clip each, made by the caller), each as it plays
+	// with that option picked, its condition the part's and the pick
+	private PlacementViewModel Clip(Placement placement, Variation? variation = null, int option = 0)
 	{
 		SectionPattern pattern;
 		try
 		{
-			pattern = Player.SectionPatternOf(placement, _scale);
+			pattern = variation is null ? Player.SectionPatternOf(placement, _scale) : Player.SectionPatternOf(placement, variation, option, _scale);
 		}
 		catch (ArgumentException)
 		{
@@ -578,23 +591,31 @@ public sealed partial class Workbench : IDisposable
 		}
 		var events = pattern.Events;
 		var kit = pattern.Kit;
+		var all = events.Concat(pattern.LeadIn);
 		List<float> rows = kit is not null
-			? [.. events.Select(e => (float)e.Piece).Distinct().Order()]
-			: [.. events.Select(e => MathF.Round(e.Note)).Distinct().OrderDescending()];
+			? [.. all.Select(e => (float)e.Piece).Distinct().Order()]
+			: [.. all.Select(e => MathF.Round(e.Note)).Distinct().OrderDescending()];
 		var key = (placement.Section.Name, placement.Name);
+		var when = placement.Condition;
+		if (variation is not null)
+			when = when is null ? variation.Is(option) : when & variation.Is(option);
 		return new PlacementViewModel(this, placement, Describe.Placement(placement), _forced.GetValueOrDefault(key))
 		{
 			KindText = (kit is not null ? "hits" : "notes") + (placement.IsOnPhrase ? " · starts on phrase" : ""),
 			Notes = [.. events.Select(e => new PatternNote(e.Tick, e.Length, rows.IndexOf(kit is not null ? e.Piece : MathF.Round(e.Note)), e.Velocity))],
+			LeadInNotes = [.. pattern.LeadIn.Select(e => new PatternNote(e.Tick, e.Length, rows.IndexOf(kit is not null ? e.Piece : MathF.Round(e.Note)), e.Velocity))],
 			LoopTicks = pattern.LoopTicks,
 			LengthTicks = pattern.LengthTicks,
 			FillTick = pattern.FillTick,
 			TrackIndex = IndexOfTrack(placement.Section.Song, placement.Track),
-			When = placement.Condition is { } condition ? ConditionText.Write(condition) : null,
+			When = when is not null ? ConditionText.Write(when) : null,
 			Rows = rows.Count,
 			IsSelected = _selected == key,
+			IsLeadInChosen = _selected == key && _rollLeadIn,
 			TicksPerBar = placement.Section.Song.Meter.TicksPerBar,
-			Shape = ConditionShape.Read(placement.Condition, _catalog.Cues),
+			Shape = ConditionShape.Read(when, _catalog.Cues),
+			Variation = variation,
+			Option = option,
 		};
 	}
 
@@ -625,7 +646,7 @@ public sealed partial class Workbench : IDisposable
 		foreach (var row in ViewModel.Tracks)
 			foreach (var clip in row.Placements)
 			{
-				clip.ConditionMet = clip.Placement.Condition?.IsMet(Player.Get, PassOf(clip.Placement)) ?? true;
+				clip.ConditionMet = (clip.Placement.Condition?.IsMet(Player.Get, PassOf(clip.Placement)) ?? true) && clip.OptionPicked;
 				if (clip.Shape?.Levels.FirstOrDefault(l => l.Rule != LevelRule.Any) is { } level)
 					clip.LevelNow = Player.Get(level.Cue);
 			}
@@ -636,6 +657,19 @@ public sealed partial class Workbench : IDisposable
 				reader.IsMet = reader.Above ? value >= reader.Level : value <= reader.Level;
 		}
 	}
+
+	// The first variation a placement's part, fill or lead-in chooses by (Part.Choose), or null: such a part is drawn as a
+	// clip an option of it
+	private static Variation? ChoosesBy(Placement placement) =>
+		ChoosesBy(placement.Part) ?? (placement.FillPart is { } fill ? ChoosesBy(fill) : null) ?? (placement.LeadInPart is { } leadIn ? ChoosesBy(leadIn) : null);
+
+	private static Variation? ChoosesBy(Part part) => part switch
+	{
+		PartChoice choice => choice.Variation,
+		PartSequence sequence => sequence.Items.Select(item => ChoosesBy(item.Part)).FirstOrDefault(v => v is not null),
+		PartVelocity velocity => ChoosesBy(velocity.Inner),
+		_ => null,
+	};
 
 	// Where the song is in Arrange: how far through each section, which column the playhead crosses, a jump waiting, and
 	// what plays next
@@ -779,16 +813,36 @@ public sealed partial class Workbench : IDisposable
 			foreach (var placement in row.Placements)
 			{
 				var mine = placement.Placement.Section.Song == song;
-				placement.IsActive = mine && Player.IsActive(placement.Placement);
-				var at = mine ? Player.PositionOf(placement.Placement) : default;
+				// A clip of one option of a part's variation plays while that option is the one picked
+				placement.IsActive = mine && Player.IsActive(placement.Placement) && placement.OptionPicked;
+				var at = mine && placement.OptionPicked ? Player.PositionOf(placement.Placement) : default;
 				placement.PassPlaying = at.IsPlaying ? at.Pass : -1;
 				placement.SectionTick = at.IsPlaying ? Player.SectionTick : -1;
+				// Its lead-in, in the last bar of the section playing while its own is next
+				placement.LeadInTick = mine && placement.HasLeadIn && placement.OptionPicked
+					? LeadInTick(song, position, placement)
+					: -1;
 			}
 		}
 		ViewModel.Pattern.PlayheadTick = _selected is { } selected && FindPlacement(selected) is { } shown
 			&& shown.Section.Index == position.SectionIndex && Player.IsActive(shown) && ViewModel.Pattern.LengthTicks > 0
 			? Player.SectionTick % ViewModel.Pattern.LengthTicks
 			: -1;
+	}
+
+	// Where a part's lead-in is in the bar before its section, while that bar plays: the last bar of the section playing,
+	// with the part's section next (no jump waiting) and its condition holding; -1 otherwise
+	private int LeadInTick(Song song, MusicPosition position, PlacementViewModel clip)
+	{
+		if (_queued >= 0 || !clip.ConditionMet)
+			return -1;
+		var playing = song.Sections[position.SectionIndex];
+		var ticksPerBar = song.Meter.TicksPerBar;
+		var tick = Player.SectionTick - (playing.Bars - 1) * ticksPerBar;
+		if (tick < 0 || tick >= ticksPerBar)
+			return -1;
+		var next = _loop ? playing : Player.NextSection;
+		return next == clip.Placement.Section ? tick : -1;
 	}
 
 	private SongTrack? TrackOf(string name)
@@ -883,14 +937,16 @@ public sealed partial class Workbench : IDisposable
 	/// Chooses a part: the inspector and the roll show it. With <paramref name="bar"/> (a bar of its section, from 0) the
 	/// roll opens at that bar of the part, or on its fill where the bar is the fill's.
 	/// </summary>
-	internal void SelectPlacement(PlacementViewModel row, int bar = -1)
+	internal void SelectPlacement(PlacementViewModel row, int bar = -1, bool leadIn = false)
 	{
 		_selected = (row.Placement.Section.Name, row.Placement.Name);
 		_selectedIndex = IndexIn(row.Placement);
 		_inspected = _selected;
 		var ticksPerBar = row.Placement.Section.Song.Meter.TicksPerBar;
 		_rollFill = bar >= 0 && row.FillTick >= 0 && bar * ticksPerBar >= row.FillTick;
+		_rollLeadIn = leadIn;
 		_rollBar = bar;
+		_rollOption = row.Variation is null ? null : (row.Variation.Name, row.Option);
 		_rollRefocus = true;
 		Unmark();
 		ViewModel.Inspected = row;
@@ -898,7 +954,8 @@ public sealed partial class Workbench : IDisposable
 			foreach (var clip in track.Placements)
 			{
 				clip.IsSelected = clip == row;
-				clip.ChosenBar = clip == row ? bar : -1;
+				clip.ChosenBar = clip == row && !leadIn ? bar : -1;
+				clip.IsLeadInChosen = clip.Placement == row.Placement && leadIn;
 			}
 		ShowPattern(row.Placement);
 		ShowRoll(row.Placement);
@@ -1412,6 +1469,8 @@ public sealed partial class Workbench : IDisposable
 	private void ShowRoll(Placement placement)
 	{
 		var roll = ViewModel.Roll;
+		_rollPiece = null;
+		roll.CanMakeUnique = false;
 		if (_editor is null)
 		{
 			roll.ShowNone(_source is null
@@ -1436,6 +1495,15 @@ public sealed partial class Workbench : IDisposable
 			roll.ShowCode(false, member is not null, where);
 			return;
 		}
+		if (_rollLeadIn && whole["leadIn"] is null)
+			_rollLeadIn = false;
+		if (_rollLeadIn)
+		{
+			ShowLeadInRoll(placement, section, index);
+			return;
+		}
+		if (!_rollFill && whole["play"] is JsonArray && ShowPieceInRoll(placement, section, index))
+			return;
 		if (!_rollFill && ShowPatternInRoll(whole, $"{placement.Name} · {placement.Section.Name}"))
 			return;
 		if (_rollFill && whole["endWith"] is not JsonObject)
@@ -1446,6 +1514,7 @@ public sealed partial class Workbench : IDisposable
 			"quarters" => Ticks.Quarter,
 			"eighths" => Ticks.Eighth,
 			"sixteenths" => Ticks.Sixteenth,
+			"thirty-seconds" => Ticks.ThirtySecond,
 			_ => Ticks.Triplet,
 		};
 		var ticksPerBar = placement.Section.Song.Meter.TicksPerBar;
@@ -1496,6 +1565,10 @@ public sealed partial class Workbench : IDisposable
 	// chose (-1 for its start)
 	private bool _rollFill;
 	private int _rollBar = -1;
+	// Whether the roll edits the chosen part's lead-in
+	private bool _rollLeadIn;
+	// The variation and option of the clip chosen, for a part with variation items: which option's pieces the roll edits
+	private (string Variation, int Option)? _rollOption;
 	// Whether the next showing of the roll is of a part newly chosen, which it scrolls to
 	private bool _rollRefocus;
 

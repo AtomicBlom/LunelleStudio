@@ -2,6 +2,7 @@ using System.ComponentModel;
 using BinaryVibrance.Lunelle.Music;
 using BinaryVibrance.Vysara;
 using BinaryVibrance.Vysara.Controls;
+using BinaryVibrance.Vysara.Controls.Primitives;
 using BinaryVibrance.Vysara.Input;
 using BinaryVibrance.Vysara.RoutedEvents;
 
@@ -21,7 +22,8 @@ internal sealed class Inspector : ContentControl
 
 	// The grids a part can be written on, by their names in a song file
 	private static readonly (string Name, string Label)[] Grids =
-		[("quarters", "Quarter notes"), ("eighths", "Eighth notes"), ("sixteenths", "Sixteenth notes"), ("triplets", "Triplets")];
+		[("quarters", "Quarter notes"), ("eighths", "Eighth notes"), ("sixteenths", "Sixteenth notes"),
+			("thirty-seconds", "Thirty-second notes"), ("triplets", "Triplets")];
 
 	private static readonly object SongKey = new();
 
@@ -175,6 +177,80 @@ internal sealed class Inspector : ContentControl
 
 		_column.Children.Add(Group("Song", true, Field("Tempo", tempo), Field("Key", key), Field("Scale", scale),
 			Note("Changes are heard from the next bar.")));
+		_column.Children.Add(SongPatterns(song));
+	}
+
+	// The song's own patterns: each with its kind, bars and uses, and a menu to rename it (and every place naming it), move
+	// it to the project, or delete it once nothing plays it
+	private static Expander SongPatterns(SongViewModel song)
+	{
+		var patterns = song.Patterns;
+		var problem = Note("");
+		problem.Foreground = Theme.Error;
+		problem.Visibility = Visibility.Collapsed;
+		void Say(string? why)
+		{
+			problem.Text = why ?? "";
+			problem.Visibility = why is null ? Visibility.Collapsed : Visibility.Visible;
+		}
+		var rows = new List<UIElement>();
+		if (patterns.Count == 0)
+			rows.Add(Note("Music a song plays in more than one place can be named once here, in its file's \"patterns\", and played by name."));
+		foreach (var pattern in patterns)
+		{
+			var row = new Grid { Margin = new Thickness(0f, 0f, 0f, 4f) };
+			row.ColumnDefinitions.Add(GridLength.Star);
+			row.ColumnDefinitions.Add(GridLength.Auto);
+			var text = new StackPanel { Orientation = Orientation.Vertical, VerticalAlignment = VerticalAlignment.Center };
+			text.Children.Add(Small(pattern.Name, Theme.Ink));
+			var kind = pattern.Kind == "play" ? "pieces" : pattern.Kind;
+			var bars = pattern.Bars == 1 ? "1 bar" : $"{pattern.Bars} bars";
+			var uses = pattern.Uses switch { 0 => "unused", 1 => "1 use", var n => $"{n} uses" };
+			text.Children.Add(new TextBlock { Text = $"{kind} · {bars} · {uses}", FontSize = 11f, Foreground = pattern.Uses == 0 ? Theme.Error : Theme.Dim });
+			row.Children.Add(text);
+			var more = new Button { Content = Glyphs.More(14f, Theme.Dim), Padding = new Thickness(5f, 4f, 5f, 4f), VerticalAlignment = VerticalAlignment.Center, Background = Theme.Clear };
+			ToolTipService.SetToolTip(more, $"{pattern.Name}: rename, move to the project, delete");
+			Grid.SetColumn(more, 1);
+			row.Children.Add(more);
+			var menu = new MenuFlyout();
+			var rename = new MenuFlyoutItem { Text = "Rename…" };
+			rename.Click += (_, _) => RenamePattern(song, pattern.Name, more, Say);
+			menu.Items.Add(rename);
+			var move = new MenuFlyoutItem { Text = "Move to project", IsEnabled = pattern.Kind is "line" or "beat" or "strum" };
+			move.Click += (_, _) => Say(song.MovePatternToProject(pattern.Name));
+			menu.Items.Add(move);
+			var delete = new MenuFlyoutItem { Text = "Delete", IsEnabled = pattern.Uses == 0 };
+			delete.Click += (_, _) => Say(song.DeletePattern(pattern.Name));
+			menu.Items.Add(delete);
+			more.Click += (_, _) => menu.ShowAt(more);
+			row.ContextFlyout = menu;
+			rows.Add(row);
+		}
+		rows.Add(problem);
+		return Group("Patterns", patterns.Count > 0, [.. rows]);
+	}
+
+	// A small flyout asking for a song pattern's new name, Enter taking it
+	private static void RenamePattern(SongViewModel song, string name, FrameworkElement anchor, Action<string?> say)
+	{
+		var box = new TextBox { Text = name, Width = 200f };
+		var problem = new TextBlock { FontSize = 11f, Foreground = Theme.Error, Visibility = Visibility.Collapsed, TextWrapping = TextWrapping.Wrap, MaxWidth = 200f };
+		var column = new StackPanel { Orientation = Orientation.Vertical };
+		column.Children.Add(new TextBlock { Text = "Rename pattern (and every place naming it)", FontSize = 12f, Foreground = Theme.Dim, Margin = new Thickness(0f, 0f, 0f, 6f) });
+		column.Children.Add(box);
+		column.Children.Add(problem);
+		var flyout = new Flyout { Content = column, Placement = FlyoutPlacementMode.BottomEdgeAlignedRight };
+		box.AddHandler(KeyDownEvent, (_, e) =>
+		{
+			if (e is not KeyRoutedEventArgs { Key: VirtualKey.Enter })
+				return;
+			var why = song.RenamePattern(name, box.Text);
+			problem.Text = why ?? "";
+			problem.Visibility = why is null ? Visibility.Collapsed : Visibility.Visible;
+			if (why is null)
+				flyout.Hide();
+		});
+		flyout.ShowAt(anchor);
 	}
 
 	private void ShowSection(SectionViewModel section)
@@ -547,6 +623,36 @@ internal sealed class Inspector : ContentControl
 				}
 			};
 			_column.Children.Add(Group("Fill", false, Note("A fill takes the part's place in the section's last bar."), add, problem));
+		}
+
+		if (placement.LeadInPart is not null)
+		{
+			var edit = new Button { Content = Small("Edit lead-in", Theme.Ink), Padding = new Thickness(8f, 2f, 8f, 3f), Margin = new Thickness(0f, 0f, 6f, 0f) };
+			ToolTipService.SetToolTip(edit, "Open the lead-in in the roll, as a click on it in the lane before does");
+			edit.Click += (_, _) => Part?.SelectLeadIn();
+			var remove = new Button { Content = Small("Remove lead-in", Theme.Ink), Padding = new Thickness(8f, 2f, 8f, 3f), IsEnabled = part.IsData };
+			ToolTipService.SetToolTip(remove, "Come into the section without it");
+			remove.Click += (_, _) => Part?.RemoveLeadIn();
+			var buttons = new StackPanel { Orientation = Orientation.Horizontal };
+			buttons.Children.Add(edit);
+			buttons.Children.Add(remove);
+			_column.Children.Add(Group("Lead-in", false, Note($"A bar's run into {placement.Section.Name}, played before it each time the song arrives there; from its first note it takes the track."), buttons));
+		}
+		else if (part.IsData)
+		{
+			var add = new Button { Content = Small("Add lead-in", Theme.Ink), Padding = new Thickness(8f, 2f, 8f, 3f), HorizontalAlignment = HorizontalAlignment.Left };
+			ToolTipService.SetToolTip(add, "A bar of rests before the section, to write a pickup into in the roll");
+			var problem = Note("");
+			problem.Visibility = Visibility.Collapsed;
+			add.Click += (_, _) =>
+			{
+				if (Part?.AddLeadIn() is { } why)
+				{
+					problem.Text = why;
+					problem.Visibility = Visibility.Visible;
+				}
+			};
+			_column.Children.Add(Group("Lead-in", false, Note("A lead-in plays in the bar before the section, on the way in, not at the song's start."), add, problem));
 		}
 
 		_column.Children.Add(DeleteButton("Delete part", "Delete this part from the section", () => Part?.Delete()));

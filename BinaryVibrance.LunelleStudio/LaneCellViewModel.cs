@@ -29,6 +29,15 @@ public sealed class LaneCellViewModel : ViewModel
 	/// <summary>The parts the track plays in the section.</summary>
 	public ObservableCollection<PlacementViewModel> Placements { get; } = [];
 
+	/// <summary>
+	/// The track's parts in the section after this one (the first, after the last) whose lead-ins are drawn over this
+	/// section's last bar, where they play on the way into theirs.
+	/// </summary>
+	public ObservableCollection<PlacementViewModel> LeadIns { get; } = [];
+
+	/// <summary>How many bars its section is.</summary>
+	public int Bars { get; internal init; }
+
 	/// <summary>Whether its section is the one playing, so the playhead crosses it.</summary>
 	public bool IsCurrent
 	{

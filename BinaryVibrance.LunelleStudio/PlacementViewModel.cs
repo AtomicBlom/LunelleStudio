@@ -24,6 +24,18 @@ public sealed class PlacementViewModel : ViewModel
 
 	internal Placement Placement { get; }
 
+	/// <summary>
+	/// The variation whose option this clip shows, for a part with variation items (<see cref="Part.Choose"/>): one clip an
+	/// option, each lit while its option plays. Null for a part drawn whole.
+	/// </summary>
+	internal Variation? Variation { get; init; }
+
+	/// <summary>The option (from 1) of <see cref="Variation"/> it shows; 0 for none.</summary>
+	internal int Option { get; init; }
+
+	/// <summary>Whether the option it shows is the one its variation has picked; true for a part drawn whole.</summary>
+	internal bool OptionPicked => Variation is null || _workbench.Player.Get(Variation) == Option;
+
 	/// <summary>The workbench it belongs to, for a view that changes it.</summary>
 	internal Workbench Workbench => _workbench;
 
@@ -158,7 +170,7 @@ public sealed class PlacementViewModel : ViewModel
 	/// <summary>Makes a line follow the chords, or play the scale's degrees as written.</summary>
 	public void SetOverChords(bool over) => _workbench.SetOverChords(Placement, over);
 
-	/// <summary>The grid its notes are written on (quarters, eighths, sixteenths or triplets), and those its kind can be; null for a part that is code.</summary>
+	/// <summary>The grid its notes are written on (quarters, eighths, sixteenths, thirty-seconds or triplets), and those its kind can be; null for a part that is code.</summary>
 	public (string Grid, IReadOnlyList<string> Grids)? GridChoice => _workbench.GridOf(Placement);
 
 	/// <summary>Writes it on another grid, its notes keeping their timing; why it can't be, or null.</summary>
@@ -225,6 +237,44 @@ public sealed class PlacementViewModel : ViewModel
 
 	/// <summary>Takes its fill out of its last bar.</summary>
 	public void RemoveFill() => _workbench.RemoveFill(Placement);
+
+	/// <summary>
+	/// Its lead-in's notes, by row as <see cref="Notes"/> has them, in ticks from the start of the bar before its section
+	/// (the lead-in ends on the bar line into it); empty for none.
+	/// </summary>
+	public IReadOnlyList<PatternNote> LeadInNotes { get; internal init; } = [];
+
+	/// <summary>Whether it has a lead-in: a bar's run into its section, played before it on every arrival.</summary>
+	public bool HasLeadIn => Placement.LeadInPart is not null;
+
+	/// <summary>The name of its section, which its lead-in leads into.</summary>
+	public string SectionName => Placement.Section.Name;
+
+	/// <summary>
+	/// The tick of the bar before its section the song is at while its lead-in is about to take or is taking its track
+	/// (that bar playing, its section next and its condition holding), or -1.
+	/// </summary>
+	public int LeadInTick
+	{
+		get;
+		internal set => Set(ref field, value);
+	} = -1;
+
+	/// <summary>Whether the roll shows its lead-in, while it is the part chosen.</summary>
+	public bool IsLeadInChosen
+	{
+		get;
+		internal set => Set(ref field, value);
+	}
+
+	/// <summary>Chooses it with the roll on its lead-in.</summary>
+	public void SelectLeadIn() => _workbench.SelectPlacement(this, leadIn: true);
+
+	/// <summary>Gives it a lead-in: an empty bar before its section, to write in the roll, which opens on it; why it can't, or null.</summary>
+	public string? AddLeadIn() => _workbench.AddLeadIn(Placement);
+
+	/// <summary>Takes its lead-in away.</summary>
+	public void RemoveLeadIn() => _workbench.RemoveLeadIn(Placement);
 
 	/// <summary>Puts a copy of it just below it, chosen.</summary>
 	public void Duplicate() => _workbench.DuplicatePart(Placement);

@@ -79,6 +79,9 @@ internal sealed class LaneCell : ContentControl
 			_clips.Add((clip, part));
 			column.Children.Add(clip);
 		}
+		// The lead-ins into the next section, under the parts, over this section's last bar
+		foreach (var lead in cell.LeadIns)
+			column.Children.Add(LeadInClip(lead, cell.Bars, cell.Width - 2f * Inset));
 		_ground.Background = Display.Column(cell.IsCurrent);
 		_ground.BorderBrush = Theme.Line;
 		_ground.BorderThickness = new Thickness(1f, 0f, 0f, 1f);
@@ -192,7 +195,7 @@ internal sealed class LaneCell : ContentControl
 		row.Children.Add(chip);
 
 		var more = new Button { Content = Glyphs.More(14f, Theme.Dim), Padding = new Thickness(5f, 4f, 5f, 4f), VerticalAlignment = VerticalAlignment.Center, Background = Theme.Clear };
-		ToolTipService.SetToolTip(more, "More: add a part, a fill, duplicate, rename, delete");
+		ToolTipService.SetToolTip(more, "More: add a part, a fill, a lead-in, duplicate, rename, delete");
 		Grid.SetColumn(more, 3);
 		row.Children.Add(more);
 
@@ -312,6 +315,112 @@ internal sealed class LaneCell : ContentControl
 	}
 
 	private static BinaryVibrance.Vysara.Media.SolidColorBrush Lamp(bool on) => on ? Theme.Lamp : Theme.Off;
+
+	private static readonly BinaryVibrance.Vysara.Media.DoubleCollection Dots = [3, 2];
+
+	// A part's lead-in, in the section before the part's: a dotted bar over that section's last bar, ending on the bar line
+	// into the part's, its notes in the track's hue, lit while it plays. Pressed, it opens in the roll; its menu edits or
+	// removes it
+	private static Border LeadInClip(PlacementViewModel part, int bars, float width)
+	{
+		bars = Math.Max(1, bars);
+		var left = LanePasses.Across((float)(bars - 1) / bars, width);
+		var barWidth = MathF.Max(8f, width - left);
+
+		var label = new TextBlock
+		{
+			Text = $"{part.Title} · lead-in → {part.SectionName}",
+			FontSize = 11f,
+			Foreground = Theme.Dim,
+			TextTrimming = TextTrimming.CharacterEllipsis,
+			HorizontalAlignment = HorizontalAlignment.Right,
+			VerticalAlignment = VerticalAlignment.Center,
+			Margin = new Thickness(0f, 0f, 2f, 1f),
+		};
+		var row = new Grid { Height = RowHeight, Margin = new Thickness(0f, 0f, 0f, 3f) };
+		row.Children.Add(label);
+
+		var strip = new Canvas { Width = width, Height = LanePasses.DrawnHeight };
+		var ground = new Border { Width = barWidth, Height = LanePasses.DrawnHeight, CornerRadius = new CornerRadius(3f), Background = Theme.Clear };
+		Canvas.SetLeft(ground, left);
+		strip.Children.Add(ground);
+		const float NoteInset = 3f;
+		var ticks = Math.Max(1, part.TicksPerBar);
+		var rowHeight = (LanePasses.DrawnHeight - 2f * NoteInset) / Math.Max(1, part.Rows);
+		var hue = Theme.TrackHue(part.TrackIndex);
+		foreach (var note in part.LeadInNotes)
+		{
+			var x = left + barWidth * Math.Clamp(note.Tick, 0, ticks) / ticks;
+			var bar = new Border
+			{
+				Width = MathF.Max(1.5f, MathF.Min(barWidth * note.Length / ticks - 0.5f, left + barWidth - 1f - x)),
+				Height = MathF.Max(1.5f, rowHeight - 1f),
+				Background = hue,
+				Opacity = 0.35f + 0.65f * note.Velocity,
+				CornerRadius = new CornerRadius(1f),
+			};
+			Canvas.SetLeft(bar, x);
+			Canvas.SetTop(bar, NoteInset + Math.Max(0, note.Row) * rowHeight);
+			strip.Children.Add(bar);
+		}
+		var outline = new BinaryVibrance.Vysara.Shapes.Rectangle
+		{
+			Width = barWidth,
+			Height = LanePasses.DrawnHeight,
+			RadiusX = 3f,
+			RadiusY = 3f,
+			StrokeThickness = 1f,
+			StrokeDashArray = Dots,
+			IsHitTestVisible = false,
+		};
+		Canvas.SetLeft(outline, left);
+		strip.Children.Add(outline);
+		var playhead = new Border { Width = 2f, Height = LanePasses.DrawnHeight, Background = Theme.Playhead, IsHitTestVisible = false };
+		strip.Children.Add(playhead);
+
+		void Show()
+		{
+			var lit = part.LeadInTick >= 0;
+			ground.Background = lit ? Theme.TrackHueSoft(part.TrackIndex) : part.IsLeadInChosen ? Theme.AccentSoft : Theme.Clear;
+			outline.Stroke = part.IsLeadInChosen ? Theme.Accent : Theme.LineStrong;
+			playhead.Visibility = lit ? Visibility.Visible : Visibility.Collapsed;
+			if (lit)
+				Canvas.SetLeft(playhead, left + barWidth * part.LeadInTick / ticks);
+			strip.Opacity = part.ConditionMet ? 1f : 0.4f;
+		}
+		Show();
+
+		var column = new StackPanel { Orientation = Orientation.Vertical };
+		column.Children.Add(row);
+		column.Children.Add(strip);
+		var clip = new Border { Height = ArrangeLayout.ClipHeight, CornerRadius = new CornerRadius(5f), Background = Theme.Clear, Child = column };
+		ToolTipService.SetToolTip(clip, $"{part.Title}'s lead-in, played on the way into {part.SectionName}: click to edit it in the roll. Right-click for more.");
+
+		var menu = new MenuFlyout();
+		var edit = new MenuFlyoutItem { Text = "Edit lead-in" };
+		edit.Click += (_, _) => part.SelectLeadIn();
+		menu.Items.Add(edit);
+		var remove = new MenuFlyoutItem { Text = "Remove lead-in", IsEnabled = part.CanEdit && part.IsData };
+		remove.Click += (_, _) => part.RemoveLeadIn();
+		menu.Items.Add(remove);
+		clip.ContextFlyout = menu;
+
+		clip.AddHandler(PointerPressedEvent, (_, e) =>
+		{
+			if (e is not PointerRoutedEventArgs p || !p.Pointer.Buttons.HasFlag(PointerButtons.Left))
+				return;
+			part.SelectLeadIn();
+			e.Handled = true;
+		});
+		clip.PointerEntered += (_, _) => clip.Background = Hover;
+		clip.PointerExited += (_, _) => clip.Background = Theme.Clear;
+		part.PropertyChanged += (_, e) =>
+		{
+			if (e.PropertyName is nameof(PlacementViewModel.LeadInTick) or nameof(PlacementViewModel.IsLeadInChosen) or nameof(PlacementViewModel.ConditionMet))
+				Show();
+		};
+		return clip;
+	}
 
 	private static Border Mark(BinaryVibrance.Vysara.Media.Brush brush, float thickness) => new()
 	{
@@ -445,6 +554,13 @@ internal sealed class LaneCell : ContentControl
 		}
 		else
 			Add("Add fill (its last bar)", () => Say(part.AddFill()), edits && part.IsData);
+		if (part.HasLeadIn)
+		{
+			Add("Edit lead-in", part.SelectLeadIn);
+			Add("Remove lead-in", part.RemoveLeadIn, edits && part.IsData);
+		}
+		else
+			Add("Add lead-in (the bar before)", () => Say(part.AddLeadIn()), edits && part.IsData);
 		Add("Duplicate", part.Duplicate, edits);
 		Add("Rename…", () => Rename(part, name), edits);
 		if (part.CanConvert && part.IsData)

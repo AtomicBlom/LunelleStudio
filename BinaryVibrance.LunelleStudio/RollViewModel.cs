@@ -437,6 +437,12 @@ public sealed class RollViewModel : ViewModel
 	/// <summary>Whether the part chosen's notes can be made a pattern of the project's.</summary>
 	public bool CanExtract { get; private set => Set(ref field, value); }
 
+	/// <summary>Whether the piece shown is one of the song's own patterns played in other places too, which this place can be given a copy of.</summary>
+	public bool CanMakeUnique { get; internal set => Set(ref field, value); }
+
+	/// <summary>Gives the place the piece shown is played from a copy of its pattern, its own to change.</summary>
+	public ICommand MakeUniqueCommand => field ??= new ActionCommand(() => _workbench.ViewModel.Notice = _workbench.MakePieceUnique() ?? "");
+
 	/// <summary>Writes the pattern the part plays into it, to edit its notes.</summary>
 	public ICommand DetachCommand => field ??= new ActionCommand(() => _workbench.ViewModel.Notice = _workbench.DetachSelected() ?? "");
 

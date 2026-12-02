@@ -127,6 +127,19 @@ internal sealed class LanePasses : ContentControl
 			Canvas.SetTop(bar, NoteInset + note.Row * rowHeight);
 			_canvas.Children.Add(bar);
 		}
+		// A faint line where one piece of a part's "play" list gives way to the next, in each pass
+		foreach (var (from, to) in boxes)
+		{
+			if (part.FillTick >= 0 && from == part.FillTick)
+				continue;
+			foreach (var edge in part.PieceEdges)
+				if (from + edge < to)
+				{
+					var piece = new Border { Width = 1f, Height = DrawnHeight, Background = Theme.Line, Opacity = 0.5f };
+					Canvas.SetLeft(piece, MathF.Round(X(from + edge)) - 0.5f);
+					_canvas.Children.Add(piece);
+				}
+		}
 		// A line between each pass and the next, and the strip's edge over all of it
 		for (var i = 1; i < boxes.Count; i++)
 		{

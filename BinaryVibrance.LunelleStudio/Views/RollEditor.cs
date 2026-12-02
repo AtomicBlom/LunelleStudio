@@ -188,6 +188,19 @@ internal sealed class RollEditor : ContentControl
 				Add(new Border { Width = s % perBar == 0 ? 1.5f : 1f, Height = _grid.Height, Background = s % perBar == 0 ? Theme.BarLine : Theme.Line },
 					label + s * stepWidth, 0);
 
+		// The copies the track's note effects play, dotted outlines under the notes: heard, not written here
+		foreach (var (step, length, row) in roll.Copies)
+			Add(new BinaryVibrance.Vysara.Shapes.Rectangle
+			{
+				Width = MathF.Max(4f, (float)length * stepWidth - 2f),
+				Height = rowHeight - 2f,
+				RadiusX = 3f,
+				RadiusY = 3f,
+				Stroke = Theme.Note,
+				StrokeThickness = 1f,
+				StrokeDashArray = CopyDots,
+			}, label + (float)step * stepWidth + 1f, row * rowHeight + 1f);
+
 		if (roll.Kind == RollKind.Line)
 			foreach (var (step, length, row, token) in roll.Notes)
 			{
@@ -208,6 +221,12 @@ internal sealed class RollEditor : ContentControl
 					},
 				};
 				Add(note, label + step * stepWidth + 1, row * rowHeight + 1);
+				// A tie: carried on from what played before (-5), a mark on its left edge; carried on into what plays next
+				// (5~ held to the end), on its right
+				if (token.StartsWith('-'))
+					Add(TieMark(rowHeight), label + step * stepWidth - 1f, row * rowHeight + 1);
+				if (token.Contains('~') && step + length >= roll.Steps)
+					Add(TieMark(rowHeight), label + (step + length) * stepWidth - 2f, row * rowHeight + 1);
 			}
 		else
 			for (var r = 0; r < roll.Cells.Count; r++)
@@ -235,6 +254,10 @@ internal sealed class RollEditor : ContentControl
 					}, label + s * stepWidth + 1.5f, r * rowHeight + 2);
 				}
 	}
+
+	private static readonly BinaryVibrance.Vysara.Media.DoubleCollection CopyDots = [3, 2];
+
+	private static Border TieMark(float rowHeight) => new() { Width = 3f, Height = rowHeight - 2f, CornerRadius = new CornerRadius(1.5f), Background = Theme.Accent };
 
 	private void Add(UIElement element, float x, float y)
 	{

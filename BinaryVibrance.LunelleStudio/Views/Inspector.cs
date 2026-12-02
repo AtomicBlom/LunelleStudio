@@ -16,7 +16,7 @@ namespace BinaryVibrance.LunelleStudio.Views;
 /// the foot. Its own edits build the song again, which makes the chosen thing's view model again; it shows the new one
 /// without being made again, so a field being typed in keeps its focus.
 /// </summary>
-internal sealed class Inspector : ContentControl
+internal sealed partial class Inspector : ContentControl
 {
 	private const string CodeOnly = "This song is defined in code. Only songs with a .song.json file can be edited here.";
 
@@ -216,7 +216,7 @@ internal sealed class Inspector : ContentControl
 			var rename = new MenuFlyoutItem { Text = "Rename…" };
 			rename.Click += (_, _) => RenamePattern(song, pattern.Name, more, Say);
 			menu.Items.Add(rename);
-			var move = new MenuFlyoutItem { Text = "Move to project", IsEnabled = pattern.Kind is "line" or "beat" or "strum" };
+			var move = new MenuFlyoutItem { Text = "Move to project" };
 			move.Click += (_, _) => Say(song.MovePatternToProject(pattern.Name));
 			menu.Items.Add(move);
 			var delete = new MenuFlyoutItem { Text = "Delete", IsEnabled = pattern.Uses == 0 };
@@ -512,6 +512,7 @@ internal sealed class Inspector : ContentControl
 		_column.Children.Add(Group("Instrument", true, [.. instrument]));
 		if (MacroGroup(track) is { } macros)
 			_column.Children.Add(macros);
+		_column.Children.Add(NoteEffectsGroup(track));
 
 		_column.Children.Add(DeleteButton("Delete track", "Delete this track and all of its parts", () => Track?.Delete()));
 	}

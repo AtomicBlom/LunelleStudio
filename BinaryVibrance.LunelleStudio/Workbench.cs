@@ -413,6 +413,8 @@ public sealed partial class Workbench : IDisposable
 				Exits = [.. section.Exits.Select(e => (e.When is { } when ? ConditionText.Write(when) : null, e.To.Name))],
 			});
 		ViewModel.Tracks.Clear();
+		// The song's file, read once for every clip's pieces
+		var file = _editor is null ? null : JsonNode.Parse(_editor.Text) as JsonObject;
 		foreach (var track in song.Tracks)
 		{
 			var row = new TrackViewModel(this, track.Name, _muted.GetValueOrDefault(track.Name), _soloed.GetValueOrDefault(track.Name),
@@ -433,7 +435,7 @@ public sealed partial class Workbench : IDisposable
 						var variation = ChoosesBy(placement);
 						for (var option = variation is null ? 0 : 1; option <= (variation?.Options ?? 0); option++)
 						{
-							var clip = Clip(placement, variation, option);
+							var clip = Clip(placement, variation, option, PieceEdges(file, placement));
 							row.Placements.Add(clip);
 							cell.Placements.Add(clip);
 						}
@@ -441,10 +443,10 @@ public sealed partial class Workbench : IDisposable
 				row.Cells.Add(cell);
 			}
 			// A lead-in is drawn over the end of the section before its own (the last, for the first), where it plays on the
-			// way in; a part drawn a clip an option shows its first option's
+			// way in; a part drawn a clip an option shows its first option's, or each option's where the lead-in is chosen too
 			foreach (var cell in row.Cells)
 				foreach (var clip in cell.Placements)
-					if (clip.HasLeadIn && clip.Option <= 1)
+					if (clip.HasLeadIn && (clip.Option <= 1 || clip.LeadInVaries))
 						row.Cells[(cell.Section + row.Cells.Count - 1) % row.Cells.Count].LeadIns.Add(clip);
 			ViewModel.Tracks.Add(row);
 		}
@@ -578,7 +580,7 @@ public sealed partial class Workbench : IDisposable
 	// A part as a clip in Arrange: everything it plays through its section, what it plays, whether it is the one chosen. A
 	// part with variation items is a clip an option of its variation (one clip each, made by the caller), each as it plays
 	// with that option picked, its condition the part's and the pick
-	private PlacementViewModel Clip(Placement placement, Variation? variation = null, int option = 0)
+	private PlacementViewModel Clip(Placement placement, Variation? variation = null, int option = 0, IReadOnlyList<int>? pieceEdges = null)
 	{
 		SectionPattern pattern;
 		try
@@ -616,6 +618,8 @@ public sealed partial class Workbench : IDisposable
 			Shape = ConditionShape.Read(when, _catalog.Cues),
 			Variation = variation,
 			Option = option,
+			PieceEdges = pieceEdges ?? [],
+			LeadInVaries = variation is not null && placement.LeadInPart is { } leadIn && ChoosesBy(leadIn) == variation,
 		};
 	}
 
@@ -1470,7 +1474,10 @@ public sealed partial class Workbench : IDisposable
 	{
 		var roll = ViewModel.Roll;
 		_rollPiece = null;
+		_rollNamable = null;
 		roll.CanMakeUnique = false;
+		roll.CanNamePiece = false;
+		roll.TieOut = null;
 		if (_editor is null)
 		{
 			roll.ShowNone(_source is null
@@ -1527,6 +1534,8 @@ public sealed partial class Workbench : IDisposable
 		var fill = _rollFill;
 		roll.KitPieces = placement.Track.Kit is { } kit ? [.. kit.Pieces.Select(p => p.Piece.Id)] : [];
 		roll.Chords = ChordTones(placement, step, part["overChords"]?.GetValue<bool>() == true, offset);
+		roll.CopyShifts = CopyShifts(placement.Track, placement.Section.Song.Tempo, step);
+		roll.TieOut = fill ? null : (note, over) => TieOut(placement, note, over);
 		roll.Show($"{placement.Name}{(fill ? " · fill" : "")} · {placement.Section.Name}", (JsonObject)part.DeepClone(),
 			ticksPerBar / step, editor.IsEdited(section, index), editor.CanUndo, editor.CanRedo,
 			change => EditPart(section, index, p =>
@@ -1541,11 +1550,40 @@ public sealed partial class Workbench : IDisposable
 				if (gesture == 1)
 					editor.BeginGesture();
 				else
+				{
+					_tieTargets = null;
 					editor.EndGesture();
+				}
 			},
 			_rollRefocus ? focus / step : null);
 		_rollRefocus = false;
 		roll.ShowCode(Code is not null && _source?.Type is not null && !fill, false, "");
+		// A part of notes of its own (not its fill) can be made a song pattern it then plays
+		_rollNamable = fill ? null : (section, index, [], $"{placement.Name}-{placement.Section.Name}");
+		roll.CanNamePiece = _rollNamable is not null;
+	}
+
+	// Where a track's note effects put copies of each note it plays, for the roll to draw: each copy's distance after its
+	// note in steps of `stepTicks`, and how far it is moved in semitones. A double copies what the doubles before it
+	// made, as the player does (at most 32 notes); copies another track plays are that track's, not drawn here
+	private static IReadOnlyList<(double Steps, int Semitones)> CopyShifts(SongTrack track, float tempo, int stepTicks)
+	{
+		List<(double Ticks, int Semitones)> made = [(0d, 0)];
+		foreach (var effect in track.NoteEffects)
+		{
+			if (effect is not NoteDouble @double)
+				continue;
+			var before = made.Count;
+			for (var i = 0; i < before && made.Count < 32; i++)
+				foreach (var copy in @double.Copies)
+				{
+					if (copy.Target is not null || made.Count >= 32)
+						continue;
+					var ticks = copy.Time.IsAbsolute ? copy.Time.Seconds * tempo / 60d * Ticks.PerBeat : copy.Time.Ticks;
+					made.Add((made[i].Ticks + ticks, made[i].Semitones + copy.Semitones));
+				}
+		}
+		return [.. made.Skip(1).Select(c => (c.Ticks / Math.Max(1, stepTicks), c.Semitones))];
 	}
 
 	// How long one pass of a part is, in ticks; a section's length for a part that can't be laid out

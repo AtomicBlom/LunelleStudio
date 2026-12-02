@@ -294,9 +294,12 @@ public sealed partial class Workbench
 		var path = piece.Path;
 		roll.ShowPattern(null, canExtract: false);
 		_rollPiece = piece.Pattern is not null ? (section, index, path) : null;
+		_rollNamable = piece.Pattern is null ? (section, index, path, $"{placement.Name}-{placement.Section.Name}-bar{piece.FirstBar + 1}") : null;
+		roll.CanNamePiece = _rollNamable is not null;
 		roll.CanMakeUnique = uses > 1;
 		roll.KitPieces = placement.Track.Kit is { } kit ? [.. kit.Pieces.Select(p => p.Piece.Id)] : [];
 		roll.Chords = ChordTones(placement, step, content["overChords"]?.GetValue<bool>() == true, piece.FirstBar * ticksPerBar);
+		roll.CopyShifts = CopyShifts(placement.Track, placement.Section.Song.Tempo, step);
 		roll.Show($"{label} · {bars}{where}", (JsonObject)content.DeepClone(), ticksPerBar / step, editor.IsEdited(section, index), editor.CanUndo, editor.CanRedo,
 			change =>
 			{
@@ -330,9 +333,25 @@ public sealed partial class Workbench
 		var root = JsonNode.Parse(editor.Text) as JsonObject;
 		string? pattern = null, option = null;
 		List<PieceStep> path = [new PieceStep(Key: "leadIn")];
-		if (root?["sections"]?[section]?["parts"]?[index] is not JsonObject whole
-			|| ItemContent(root, whole["leadIn"], path, ref pattern, ref option, 0) is not { } content
-			|| content["play"] is not null)
+		JsonObject? content = null;
+		if (root?["sections"]?[section]?["parts"]?[index] is JsonObject whole
+			&& ItemContent(root, whole["leadIn"], path, ref pattern, ref option, 0) is { } found)
+		{
+			content = found;
+			// A lead-in of pieces: its first, as the clip chosen plays it (its option of a variation item)
+			if (found["play"] is not null)
+			{
+				content = null;
+				if (FindPiece(root, found, 0, path, 0, pattern, option, 0) is { } piece && Follow(root, whole, piece.Path) is JsonObject inner)
+				{
+					content = inner;
+					path = piece.Path;
+					pattern = piece.Pattern;
+					option = piece.Option;
+				}
+			}
+		}
+		if (content is null)
 		{
 			roll.ShowNone("This lead-in plays a pattern of the project's. Edit the pattern's file to change it.", label);
 			roll.ShowPattern(null, canExtract: false);
@@ -348,14 +367,17 @@ public sealed partial class Workbench
 			_ => Ticks.Triplet,
 		};
 		var ticksPerBar = placement.Section.Song.Meter.TicksPerBar;
-		var uses = pattern is { } name ? SongPatternUses(root, name) : 0;
+		var uses = pattern is { } name ? SongPatternUses(root!, name) : 0;
 		var where = (option is { } picked ? $" · {picked}" : "") + (pattern is not null ? $" · pattern {pattern}{(uses > 1 ? $", {uses} uses" : "")}" : "");
 		roll.ShowPattern(null, canExtract: false);
 		_rollPiece = pattern is not null ? (section, index, path) : null;
+		_rollNamable = pattern is null ? (section, index, path, $"{placement.Name}-{placement.Section.Name}-lead-in") : null;
+		roll.CanNamePiece = _rollNamable is not null;
 		roll.CanMakeUnique = uses > 1;
 		roll.KitPieces = placement.Track.Kit is { } kit ? [.. kit.Pieces.Select(p => p.Piece.Id)] : [];
 		// It plays over the section's first chord, as the player reads it
 		roll.Chords = ChordTones(placement, step, content["overChords"]?.GetValue<bool>() == true);
+		roll.CopyShifts = CopyShifts(placement.Track, placement.Section.Song.Tempo, step);
 		roll.Show($"{label}{where}", (JsonObject)content.DeepClone(), ticksPerBar / step, editor.IsEdited(section, index), editor.CanUndo, editor.CanRedo,
 			change =>
 			{
@@ -376,6 +398,48 @@ public sealed partial class Workbench
 			_rollRefocus ? 0 : null);
 		_rollRefocus = false;
 		roll.ShowCode(false, false, "");
+	}
+
+	// Where each piece of a part's "play" list gives way to the next, in ticks into a pass (its end left out): each item's
+	// bars, as many times as it plays; a project's pattern as long as its file says
+	private IReadOnlyList<int> PieceEdges(JsonObject? root, Placement placement)
+	{
+		if (root?["sections"]?[placement.Section.Index]?["parts"]?[IndexIn(placement)] is not JsonObject whole || whole["play"] is not JsonArray items)
+			return [];
+		var ticksPerBar = placement.Section.Song.Meter.TicksPerBar;
+		var edges = new List<int>();
+		var at = 0;
+		foreach (var item in items)
+		{
+			string? pattern = null, option = null;
+			var times = Math.Max(1, (item as JsonObject)?["times"]?.GetValue<int>() ?? 1);
+			var bars = ItemContent(root, item, [], ref pattern, ref option, 1) is { } inner ? PieceBars(root, inner, 1) : ProjectPatternBars(item);
+			for (var t = 0; t < times; t++)
+			{
+				at += Math.Max(1, bars);
+				edges.Add(at * ticksPerBar);
+			}
+		}
+		if (edges.Count > 0)
+			edges.RemoveAt(edges.Count - 1);
+		return edges;
+	}
+
+	// How many bars a project's pattern a "play" item names is, by its file; 1 where it can't be read
+	private int ProjectPatternBars(JsonNode? item)
+	{
+		var id = item is JsonValue value && value.TryGetValue<string>(out var name) ? name : (item as JsonObject)?["pattern"]?.GetValue<string>();
+		if (id is null || _catalog.Root is not { } projectRoot)
+			return 1;
+		try
+		{
+			var path = Path.Combine(projectRoot, "Patterns", id.Replace('/', Path.DirectorySeparatorChar) + ".pattern.json");
+			return Files.Exists(path) && JsonNode.Parse(Files.ReadText(path)) is JsonObject pattern ? PieceBars(pattern, pattern, 1) : 1;
+		}
+		catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException)
+		{
+			return 1;
+		}
 	}
 
 	// The node a path leads to from a part: through "play" items, variation options and the song's own patterns

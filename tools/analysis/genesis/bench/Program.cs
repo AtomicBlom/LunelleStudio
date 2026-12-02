@@ -7,6 +7,23 @@ const int Rate = 44100;
 
 switch (args[0])
 {
+	case "batch":
+		{
+			// batch <list> : each line "patch.json out.wav totalSeconds"; a patch that won't build writes no wav and says why
+			Parallel.ForEach(File.ReadAllLines(args[1]).Where(l => l.Trim().Length > 0), line =>
+			{
+				var p = line.Split('\t');
+				try
+				{
+					WriteWav(p[1], Render(PatchFile.Load(File.ReadAllText(p[0])), 60, 0.3, double.Parse(p[2]), 1f));
+				}
+				catch (Exception e)
+				{
+					Console.WriteLine($"{p[0]}: {e.Message}");
+				}
+			});
+			break;
+		}
 	case "render":
 		{
 			// render <patch.json> <note> <holdSeconds> <totalSeconds> <out.wav> [velocity]

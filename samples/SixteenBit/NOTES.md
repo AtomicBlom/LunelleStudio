@@ -88,9 +88,8 @@ noise is seeded by its name). The files before are in the session's scratch (`re
 2. **Voices one at a time.** `tools/analysis/genesis/makevgm.py` writes a VGM of one voice holding one note. `tools/analysis/genesis/voicecal.py`
    renders it on Nuked and scores the converted patch against it (harmonics, envelope, brightness). This settled 8π and
    π·2^(n−5). `tools/analysis/genesis/egprobe.c` reads the chip's own envelope state, which confirmed the rate formulas (`tools/analysis/genesis/egcal.py`).
-3. **Songs channel by channel.** The bench (`tools/analysis/genesis/bench/Program.cs.txt`, a scratch console app referencing Lunelle and
-   this project; renamed from `.cs`, because the studio compiles any `.cs` in the folder that MSBuild didn't list, an
-   exclusion in the `.csproj` notwithstanding) solos our tracks by channel (`solo`), lines up loudness to find which channel is which (`map`), and
+3. **Songs channel by channel.** The bench (`tools/analysis/genesis/bench`, a scratch console app referencing Lunelle and
+   this project) solos our tracks by channel (`solo`), lines up loudness to find which channel is which (`map`), and
    compares level and brightness (`pair`). After the fixes, Emerald Hill's five FM channels sit within 1.4 dB and ~6%
    brightness of the chip.
 

@@ -10,7 +10,7 @@ name: iOS
 # its ios branch, until they are merged; a run by hand can name others.
 on:
   push:
-    branches: [master, ios]
+    branches: [master]
   pull_request:
   workflow_dispatch:
     inputs:

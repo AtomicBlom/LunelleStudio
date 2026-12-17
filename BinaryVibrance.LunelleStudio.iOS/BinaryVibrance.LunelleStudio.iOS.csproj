@@ -1,0 +1,99 @@
+<Project>
+
+	<!--
+		Lunelle Studio on an iPhone or iPad: the workbench app (BinaryVibrance.LunelleStudio.App's WorkbenchApp, compiled
+		here from its sources) on Kaldra's iOS host, drawn with Metal, the music through Sirrow's RemoteIO output. As in the
+		browser, a project is music files alone, with no Roslyn and so no project with code and no extension; its files are
+		in the app's Documents folder, "Lunelle Studio" there, which the Files app shows. Built on a Mac with Xcode and the
+		ios workload:
+			dotnet build BinaryVibrance.LunelleStudio.iOS -c Release -r iossimulator-arm64     → an .app for the simulator
+			dotnet publish BinaryVibrance.LunelleStudio.iOS -c Release -r ios-arm64            → an .ipa for a device (signing aside)
+		Kept out of BinaryVibrance.LunelleStudio.slnx, so the desktop build never needs the ios workload. Kaldra's iOS host
+		and Metal backend are its checkout's alone (build/Sources.props), and the iOS workflow builds it beside them.
+	-->
+
+	<!-- Where the engine, the audio and Vysara come from (build/Sources.props): first, since it says which SDK to import -->
+	<Import Project="..\build\Sources.props" />
+
+	<PropertyGroup>
+		<UseVulkan>false</UseVulkan>
+		<UseDirectX12>false</UseDirectX12>
+		<UseWebGPU>false</UseWebGPU>
+		<UseVysara>true</UseVysara>
+		<UseImGui>false</UseImGui>
+		<!-- Before Kaldra's props, which name the embedded shaders after it -->
+		<AssemblyName>LunelleStudio</AssemblyName>
+	</PropertyGroup>
+
+	<Import Project="$(KaldraSource)build\BinaryVibrance.Kaldra.Sdk\Sdk\Sdk.props" Condition="'$(KaldraFromSource)' == 'true'" />
+	<Import Project="Sdk.props" Sdk="BinaryVibrance.Kaldra.Sdk" Version="$(KaldraPackageVersion)" Condition="'$(KaldraFromSource)' != 'true'" />
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net11.0-ios</TargetFramework>
+		<SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<RootNamespace>BinaryVibrance.LunelleStudio.App</RootNamespace>
+		<IsPackable>false</IsPackable>
+		<ApplicationId>com.atomicblom.lunellestudio</ApplicationId>
+		<ApplicationTitle>Lunelle Studio</ApplicationTitle>
+		<ApplicationVersion>1</ApplicationVersion>
+		<ApplicationDisplayVersion>$(LunelleStudioVersion)</ApplicationDisplayVersion>
+		<AppBundleManifest>Info.plist</AppBundleManifest>
+		<!-- The workbench's own shaders, the desktop's and the browser's, embedded as Metal source -->
+		<KaldraShaderSourceDir>$(MSBuildProjectDirectory)\..\BinaryVibrance.LunelleStudio.App\Shaders</KaldraShaderSourceDir>
+		<!-- Any PNG in the bundle reaches the app as it is: left on, the build rewrites each into Apple's CgBI form, which
+		     the engine's image loader would read with red and blue swapped -->
+		<OptimizePNGs>false</OptimizePNGs>
+	</PropertyGroup>
+
+	<!-- The workbench app's sources a host with no Roslyn takes (the browser's take the same): the desktop's partial
+	     (WorkbenchApp.Desktop.cs), its Program and the browser's Web/ are each their own host's -->
+	<ItemGroup>
+		<Compile Include="..\BinaryVibrance.LunelleStudio.App\WorkbenchApp.cs" Link="App\WorkbenchApp.cs" />
+		<Compile Include="..\BinaryVibrance.LunelleStudio.App\Glow.cs" Link="App\Glow.cs" />
+		<Compile Include="..\BinaryVibrance.LunelleStudio.App\StarterProject.cs" Link="App\StarterProject.cs" />
+		<Compile Include="..\BinaryVibrance.LunelleStudio.App\StudioFonts.cs" Link="App\StudioFonts.cs" />
+		<Compile Include="..\BinaryVibrance.LunelleStudio.App\StudioHome.cs" Link="App\StudioHome.cs" />
+		<Compile Include="..\BinaryVibrance.LunelleStudio.App\StudioPresets.cs" Link="App\StudioPresets.cs" />
+		<Compile Include="..\BinaryVibrance.LunelleStudio.App\StudioSettings.cs" Link="App\StudioSettings.cs" />
+	</ItemGroup>
+
+	<!-- The ios SDK's implicit usings name UIKit's UIView, Vysara's name in the workbench's sources: Apple's namespaces are
+	     each file's own to import -->
+	<ItemGroup>
+		<Using Remove="CoreGraphics" />
+		<Using Remove="Foundation" />
+		<Using Remove="ObjCRuntime" />
+		<Using Remove="UIKit" />
+	</ItemGroup>
+
+	<!-- The showcase's music, the project to start from (StarterProject), as the app embeds it -->
+	<ItemGroup>
+		<EmbeddedResource Include="..\samples\Showcase\**\*" Exclude="..\samples\Showcase\README.md;..\samples\Showcase\.lunelle-studio\**"
+		                  LogicalName="template/%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\BinaryVibrance.LunelleStudio\BinaryVibrance.LunelleStudio.csproj" />
+		<!-- The music's output: the RemoteIO audio unit, registered in Program -->
+		<SirrowReference Include="BinaryVibrance.Sirrow.iOS" Path="BinaryVibrance.Sirrow.iOS\BinaryVibrance.Sirrow.iOS.csproj" />
+	</ItemGroup>
+
+	<!-- The themes' typefaces, baked by Vysara's vysara-msdf and embedded, as in the browser: an app bundle has no fonts\
+	     folder beside the app for StudioFonts to look in. Built from Vysara's checkout; a build from its packages has no
+	     baker, and the studio's text then draws in Vysara's own font in every theme. -->
+	<PropertyGroup Condition="'$(VysaraFromSource)' == 'true'">
+		<VysaraFontOutputMode>Embed</VysaraFontOutputMode>
+	</PropertyGroup>
+	<ItemGroup Condition="'$(VysaraFromSource)' == 'true'">
+		<VysaraFontset Include="..\BinaryVibrance.LunelleStudio.App\Assets\Fonts\*.fontset.json" />
+		<VysaraFontFile Include="..\BinaryVibrance.LunelleStudio.App\Assets\Fonts\*.ttf" />
+	</ItemGroup>
+	<Import Project="$(VysaraSource)build\Vysara.Fonts.targets" Condition="'$(VysaraFromSource)' == 'true'" />
+
+	<Import Project="$(KaldraSource)build\BinaryVibrance.Kaldra.Sdk\Sdk\Sdk.targets" Condition="'$(KaldraFromSource)' == 'true'" />
+	<Import Project="Sdk.targets" Sdk="BinaryVibrance.Kaldra.Sdk" Version="$(KaldraPackageVersion)" Condition="'$(KaldraFromSource)' != 'true'" />
+
+</Project>

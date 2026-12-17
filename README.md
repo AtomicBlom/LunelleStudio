@@ -10,6 +10,7 @@ split out of the [Kaldra engine](https://github.com/AtomicBlom/Kaldra), once cal
 | `BinaryVibrance.LunelleStudio` | The workbench's model, view models and Vysara views, with no window: the API an extension is written against. |
 | `BinaryVibrance.LunelleStudio.Projects` | A music project opened from its `.csproj` and compiled in-process with Roslyn, recompiled on each save. |
 | `BinaryVibrance.LunelleStudio.App` | `lunelle-studio`, the app: a window on the engine, the music through Sirrow's SDL 3 output; or, with `-r browser-wasm`, the same in the browser ("In the browser"). |
+| `BinaryVibrance.LunelleStudio.iOS` | The app on an iPhone or iPad ("On an iPhone or iPad"). |
 | `BinaryVibrance.LunelleStudio.Tests` | The tests. |
 | `samples/HelloSynth` | The project `lunelle-studio new` starts from. |
 | `samples/Showcase` | Six songs of music files alone, arranged by their cues as they play, every sound Lunelle's own library's: the first project the studio opens, and a tour of what the files can say (its `README.md`). |
@@ -90,6 +91,24 @@ dotnet run --file <Kaldra's checkout>/tools/kaldra-serve.cs -- <dir> --no-isolat
   music rendered in real time.
 
 Lunelle's [`docs/synth.md`](https://github.com/AtomicBlom/Lunelle/blob/master/docs/synth.md), sections 5 and 6, is the guide.
+
+## On an iPhone or iPad
+
+`BinaryVibrance.LunelleStudio.iOS` is the same workbench on Kaldra's iOS host, drawn with Metal, the music through
+Sirrow's RemoteIO output (`BinaryVibrance.Sirrow.iOS`). It compiles the app's sources a host without Roslyn takes, as the
+browser does, and so a project is always music files alone, with no extension. The music is in the app's Documents
+folder, `Lunelle Studio` there, which the Files app shows: the showcase the first time, and rendered exports under
+`Exports`. It needs a Mac with Xcode and the `ios` workload, and Kaldra's checkout (its iOS host isn't packaged), so it is
+in no solution:
+
+```
+dotnet build BinaryVibrance.LunelleStudio.iOS -c Release -r iossimulator-arm64 -p:SlangCompiler=<macOS slangc>
+dotnet publish BinaryVibrance.LunelleStudio.iOS -c Release -r ios-arm64 -p:SlangCompiler=<macOS slangc> -p:EnableCodeSigning=false
+```
+
+The `iOS` workflow builds it on a GitHub-hosted Mac beside the engine's, Sirrow's, Lunelle's and Vysara's checkouts, runs
+it in an iPad simulator, keeping a picture and the log, and makes an unsigned `.ipa` for whoever installs it to sign. The
+host has no keyboard yet, on screen or real, so a name or a number can't be typed in.
 
 ## Building
 

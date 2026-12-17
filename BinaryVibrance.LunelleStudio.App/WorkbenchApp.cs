@@ -45,9 +45,9 @@ public sealed partial class WorkbenchApp(string projectPath, IWorkbenchExtension
 	private StudioSettings _settings = null!;
 	private double _sinceSave;
 
-	// The music's audio, through the output Program registers (SDL 3, or the browser's AudioWorklet): updated once a
-	// frame, paused while the window is off screen, closed as the window closes. It keeps the default unfocused volume
-	// (1): the music plays on while another window, the editor, has the focus
+	// The music's audio, through the output Program registers (SDL 3, the browser's AudioWorklet, or iOS's RemoteIO
+	// unit): updated once a frame, paused while the window is off screen, closed as the window closes. It keeps the
+	// default unfocused volume (1): the music plays on while another window, the editor, has the focus
 	private AudioEngine Audio { get; set; } = null!;
 
 	private string Name => filesAlone ? Path.GetFileName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(projectPath))) : Path.GetFileNameWithoutExtension(projectPath);
@@ -81,6 +81,7 @@ public sealed partial class WorkbenchApp(string projectPath, IWorkbenchExtension
 	{
 		var audio = new AudioOptions();
 		Audio = new AudioEngine(AudioOutput.Open(audio), audio);
+		Console.WriteLine($"[studio] audio through {Audio.Device.Backend}: {Audio.Device.Name}");
 
 		Engine.DefineTechnique("background", new TechniqueDescriptor("background"));
 		_glow = new Glow(Engine);

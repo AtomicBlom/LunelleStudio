@@ -6,7 +6,7 @@ name: iOS
 # their own Apple account (Sideloadly, AltStore). The run fails if the app logs a Kaldra failure or never draws a frame.
 #
 # The studio builds on the engine, the audio, the synth and Vysara from checkouts beside it (build/Sources.props), laid
-# out here as siblings. The engine's Metal backend and iOS host are on its metal-backend branch, and Sirrow's iOS output on
+# out here as siblings. The engine's Metal backend and iOS host are on its metal-upload-grow branch (metal-backend with a fix), and Sirrow's iOS output on
 # its ios branch, until they are merged; a run by hand can name others.
 on:
   push:
@@ -16,7 +16,7 @@ on:
     inputs:
       kaldra_ref:
         description: The engine's branch, tag or commit
-        default: metal-backend
+        default: metal-upload-grow
       sirrow_ref:
         description: Sirrow's branch, tag or commit
         default: ios
@@ -59,7 +59,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: AtomicBlom/Kaldra
-          ref: ${{ inputs.kaldra_ref || 'metal-backend' }}
+          ref: ${{ inputs.kaldra_ref || 'metal-upload-grow' }}
           path: Kaldra
 
       - name: Check out the audio

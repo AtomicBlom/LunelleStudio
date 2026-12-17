@@ -127,7 +127,16 @@ jobs:
           echo "$failed Metal source(s) rejected"
           test "$failed" = 0
 
+      - name: Build the .ipa for a device
+        working-directory: LunelleStudio
+        run: |
+          dotnet publish BinaryVibrance.LunelleStudio.iOS -c Release -r ios-arm64 \
+            -p:SlangCompiler="$SLANGC" -p:UseDirectX12=false -p:EnableCodeSigning=false
+          find BinaryVibrance.LunelleStudio.iOS/bin -name '*.ipa' -exec cp {} ../artifacts/LunelleStudio-unsigned.ipa \;
+          ls -l ../artifacts/LunelleStudio-unsigned.ipa
+
       - name: Run in an iPad simulator
+        timeout-minutes: 15
         run: |
           mkdir -p artifacts
           app=$(find LunelleStudio/BinaryVibrance.LunelleStudio.iOS/bin/Release/net11.0-ios/iossimulator-arm64 -name '*.app' -maxdepth 1)
@@ -147,18 +156,13 @@ jobs:
           sleep 8
           xcrun simctl io "$ipad" screenshot artifacts/simulator.png || true
           xcrun simctl terminate "$ipad" "$APP_ID" || true
-          wait "$launched" || true
+          # simctl's console stays attached after an app that crashed, so it is stopped rather than waited for
+          kill "$launched" 2>/dev/null || true
+          # A crash's report, with the native stack, is the host's, as the simulator's apps are its processes
+          find "$HOME/Library/Logs/DiagnosticReports" -name 'LunelleStudio*' -exec cp {} artifacts/ \; 2>/dev/null || true
           cat artifacts/simulator.log
           grep -q 'Kaldra ran its first frame' artifacts/simulator.log
           ! grep -q 'Kaldra failed' artifacts/simulator.log
-
-      - name: Build the .ipa for a device
-        working-directory: LunelleStudio
-        run: |
-          dotnet publish BinaryVibrance.LunelleStudio.iOS -c Release -r ios-arm64 \
-            -p:SlangCompiler="$SLANGC" -p:UseDirectX12=false -p:EnableCodeSigning=false
-          find BinaryVibrance.LunelleStudio.iOS/bin -name '*.ipa' -exec cp {} ../artifacts/LunelleStudio-unsigned.ipa \;
-          ls -l ../artifacts/LunelleStudio-unsigned.ipa
 
       - name: Keep the picture, the log and the .ipa
         if: always()

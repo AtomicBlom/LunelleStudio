@@ -155,7 +155,19 @@ jobs:
           # Long enough for the showcase to open and the workbench to lay itself out
           sleep 8
           xcrun simctl io "$ipad" screenshot artifacts/simulator.png || true
-          xcrun simctl terminate "$ipad" "$APP_ID" || true
+          # terminate waits for the app to exit, and .NET's shutdown on SIGTERM can outlast any patience; iOS itself ends
+          # an app with SIGKILL, so after ten seconds the app gets that instead
+          xcrun simctl terminate "$ipad" "$APP_ID" &
+          terminating=$!
+          for _ in $(seq 10); do
+            kill -0 "$terminating" 2>/dev/null || break
+            sleep 1
+          done
+          if kill -0 "$terminating" 2>/dev/null; then
+            echo "::warning::The app was still running ten seconds after SIGTERM, so it was killed"
+            pkill -9 -f 'LunelleStudio.app/LunelleStudio' || true
+            kill "$terminating" 2>/dev/null || true
+          fi
           # simctl's console stays attached after an app that crashed, so it is stopped rather than waited for
           kill "$launched" 2>/dev/null || true
           # A crash's report, with the native stack, is the host's, as the simulator's apps are its processes

@@ -95,10 +95,11 @@ Lunelle's [`docs/synth.md`](https://github.com/AtomicBlom/Lunelle/blob/master/do
 ## On an iPhone or iPad
 
 `BinaryVibrance.LunelleStudio.iOS` is the same workbench on Kaldra's iOS host, drawn with Metal, the music through
-Sirrow's RemoteIO output (`BinaryVibrance.Sirrow.iOS`). It compiles the app's sources a host without Roslyn takes, as the
-browser does, and so a project is always music files alone, with no extension. It needs a Mac with Xcode and the `ios`
-workload, and takes Kaldra's iOS host and Metal backend from Kaldra's checkout. It is in no solution, so the desktop
-build never needs the workload:
+Sirrow's RemoteIO output (`BinaryVibrance.Sirrow.iOS`) as a music app's: it plays with the Ring/Silent switch at
+silent, and stops other apps' audio. It compiles the app's sources a host without Roslyn takes, as the browser does,
+and so a project is always music files alone, with no extension. It needs a Mac with Xcode and the `ios` workload, and
+takes Kaldra's iOS host and Metal backend from Kaldra's checkout. It is in no solution, so the desktop build never
+needs the workload:
 
 ```
 dotnet build BinaryVibrance.LunelleStudio.iOS -c Release -r iossimulator-arm64 -p:SlangCompiler=<macOS slangc>

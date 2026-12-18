@@ -48,10 +48,11 @@
 		<!-- Any PNG in the bundle reaches the app as it is: left on, the build rewrites each into Apple's CgBI form, which
 		     the engine's image loader would read with red and blue swapped -->
 		<OptimizePNGs>false</OptimizePNGs>
-		<!-- A device build trims. SharpGLTF, the engine's model reader, makes JSON values of types the trimmer can't see, and
-		     its one collected warning (IL2104) stays a warning rather than failing the build. The studio's own code is held
-		     to trimming as every warning here is: it adds nodes to JSON arrays as JsonNode, never through JsonArray.Add<T>. -->
-		<WarningsNotAsErrors>$(WarningsNotAsErrors);IL2104</WarningsNotAsErrors>
+		<!-- A device build trims. SharpGLTF, the engine's model reader, makes JSON values of types the trimmer can't see:
+		     its warnings (IL2026 at each call, which the trimmer doesn't fold into its IL2104) stay warnings rather than
+		     failing the build, as in Kaldra.Gallery's iOS app. The studio's own code has none: it adds nodes to JSON arrays
+		     as JsonNode, never through JsonArray.Add<T>. -->
+		<WarningsNotAsErrors>$(WarningsNotAsErrors);IL2026;IL2104</WarningsNotAsErrors>
 	</PropertyGroup>
 
 	<!-- The workbench app's sources a host with no Roslyn takes (the browser's take the same): the desktop's partial

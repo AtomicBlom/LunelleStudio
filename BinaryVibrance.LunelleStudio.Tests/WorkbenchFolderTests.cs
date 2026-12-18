@@ -225,6 +225,35 @@ public class WorkbenchFolderTests
 	}
 
 	[Test]
+	public void Flush_puts_what_the_editor_holds_in_the_journal_before_the_edits_pause()
+	{
+		var root = Path.Combine(Path.GetTempPath(), "lunelle-studio-flush-" + Guid.NewGuid().ToString("N")[..8]);
+		var disk = new MemoryFiles();
+		disk.WriteText(Path.Combine(root, MusicFolder.ProjectFileName), Project);
+		disk.WriteText(Path.Combine(root, "Cues", "tunes.cues.json"), Cues);
+		disk.WriteText(Path.Combine(root, "Patches", "tone.patch.json"),
+			PatchFile.Write(PatchSpec.From(Patch.Build("tone", p => p.Out(p.Sine(1f, Env.Adsr(0.005f, 0.1f, 0.6f, 0.1f)))))));
+		var song = Path.Combine(root, "Songs", "tune.song.json");
+		disk.WriteText(song, Song(120));
+		var document = ProjectDocument.Open(disk, root);
+
+		using var session = new OfflineSession();
+		using var workbench = new Workbench(session.Engine, session.Engine.Master, new WorkbenchCatalog()) { Files = document };
+		using var host = WorkbenchFolder.Open(root, workbench);
+		host.Update();
+
+		// Held by the editor until the edits pause, which no frame comes to tell it once a phone's app has left the screen
+		workbench.Editor!.Edit(root => root["tempo"] = 96);
+		document.ReadText(song).ShouldContain("\"tempo\": 120");
+
+		workbench.Flush();
+		document.ReadText(song).ShouldContain("\"tempo\": 96");
+		disk.ReadText(song).ShouldContain("\"tempo\": 120");
+		// Ended here, the studio recovers the edit from the journal when it opens again
+		ProjectDocument.Open(disk, root).ReadText(song).ShouldContain("\"tempo\": 96");
+	}
+
+	[Test]
 	public void Cues_are_made_imported_renamed_and_deleted_across_the_songs_as_one_step_each()
 	{
 		var root = Path.Combine(Path.GetTempPath(), "lunelle-studio-cues-" + Guid.NewGuid().ToString("N")[..8]);

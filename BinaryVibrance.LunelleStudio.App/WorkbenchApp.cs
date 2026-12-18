@@ -293,6 +293,14 @@ public sealed partial class WorkbenchApp(string projectPath, IWorkbenchExtension
 		_settings.Save(_files);
 	}
 
+	// Where the workbench is (once it has come back to it) and the studio's settings, kept for the next time it opens
+	private void KeepState()
+	{
+		if (_restore is null)
+			_state.Save(_workbench.CaptureState());
+		SaveSettings();
+	}
+
 	protected override void BeforeRender(FrameTime time)
 	{
 		_view.Root.LayoutScale = WorkbenchView.FitScale(SurfaceSize, DisplayScale);
@@ -306,7 +314,15 @@ public sealed partial class WorkbenchApp(string projectPath, IWorkbenchExtension
 
 	protected override void OnFocusChanged(bool focused) => Audio.SetFocused(focused);
 
-	protected override void OnSuspending() => Audio.Pause();
+	// Off screen: the music pauses. A phone may end the app from here with no further call, not even UnloadContent, so what
+	// the editors hold goes to the document's journal, and where the workbench is and the studio's settings are kept, as
+	// closing keeps them; minimised on the desktop, that does no harm
+	protected override void OnSuspending()
+	{
+		Audio.Pause();
+		_workbench.Flush();
+		KeepState();
+	}
 
 	protected override void OnResumed() => Audio.Resume();
 
@@ -314,9 +330,7 @@ public sealed partial class WorkbenchApp(string projectPath, IWorkbenchExtension
 	{
 		try
 		{
-			if (_restore is null)
-				_state.Save(_workbench.CaptureState());
-			SaveSettings();
+			KeepState();
 			CloseProject();
 			_folder?.Dispose();
 			_workbench.Dispose();

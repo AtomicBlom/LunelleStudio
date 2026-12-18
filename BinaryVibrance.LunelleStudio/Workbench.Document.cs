@@ -27,8 +27,12 @@ public sealed partial class Workbench
 			ViewModel.Notice = $"Saving will replace {string.Join(", ", document.ChangedOutside)}, changed outside the studio.";
 	}
 
-	// What the editors hold, written to the document as one step of its own
-	private void Flush()
+	/// <summary>
+	/// Writes what the song's and the patch's editors hold to the files now, as a step of its own, rather than once the
+	/// edits pause (<see cref="SongEditor.SaveAfterSeconds"/>). A host calls it where it may be ended without closing, as an
+	/// iPhone's app sent to the background may: the document's journal then has every edit.
+	/// </summary>
+	public void Flush()
 	{
 		_editor?.Save();
 		SavePatch();

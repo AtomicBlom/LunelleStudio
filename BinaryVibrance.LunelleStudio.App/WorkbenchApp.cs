@@ -20,8 +20,9 @@ namespace BinaryVibrance.LunelleStudio.App;
 /// <para>
 /// Given a folder of music files alone (<paramref name="filesAlone"/>), nothing is compiled: the folder is read as
 /// <see cref="Lunelle.Music.MusicFolder"/> and read again on each save (<see cref="WorkbenchFolder"/>), and it has no
-/// extension. Its files are <paramref name="files"/>: the disk, or the browser's storage, where a project is always
-/// music files alone (Web/WorkbenchApp.Web.cs). Compiling a project is the desktop's alone (WorkbenchApp.Desktop.cs).
+/// extension. Its files are <paramref name="files"/>: the disk, or the browser's storage. In the browser
+/// (Web/WorkbenchApp.Web.cs) and on an iPhone or iPad (WorkbenchApp.iOS.cs, in the iOS project) a project is always music
+/// files alone. Compiling a project is the desktop's alone (WorkbenchApp.Desktop.cs).
 /// </para>
 /// </summary>
 public sealed partial class WorkbenchApp(string projectPath, IWorkbenchExtension? extension = null, IReadOnlyList<string>? arguments = null, string? extensionProject = null, bool filesAlone = false, IMusicFiles? files = null) : KaldraApplication
@@ -197,7 +198,8 @@ public sealed partial class WorkbenchApp(string projectPath, IWorkbenchExtension
 		view.TransportExtras.Children.Add(button);
 	}
 
-	// The host's way to keep rendered files: a folder the user chooses (the desktop), or downloads (the browser); what it said
+	// The host's way to keep rendered files: a folder the user chooses (the desktop), downloads (the browser), or
+	// Lunelle Studio/Exports in the app's Documents folder (an iPhone or iPad); what it said
 	private partial Task<string> DeliverAsync(IReadOnlyList<(string Name, byte[] Bytes)> files);
 
 	// Exports, at the transport's end: the open song's, each rendered to a WAV (or all of them), and a new one recorded from

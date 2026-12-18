@@ -12,7 +12,8 @@ The work spans four repositories: **Lunelle** (format, resolver, generator, play
 
 ### Product
 - **One desktop application.** It opens music on its own, and has a code mode when it is given a `.csproj`. There is no
-  separate dotnet tool and no separate standalone build. The browser build stays music-only.
+  separate dotnet tool and no separate standalone build. The browser build, and the iPhone and iPad app, stay
+  music-only.
 - **Code mode requires the .NET SDK** (`dotnet` on PATH). `DesignTimeBuild` runs `dotnet msbuild` out of process for
   the compiler's arguments, the extension's property and the extension's build. That stays: in-process MSBuild would
   still need the SDK, and would tie the app's runtime to it. When `dotnet` is missing, say so and offer to open the

@@ -1,9 +1,11 @@
 namespace BinaryVibrance.LunelleStudio.App;
 
 /// <summary>
-/// Where the desktop studio keeps music of its own: <c>Documents\Lunelle Studio</c>. The project it opens when given
-/// none is <c>Showcase</c> there, made from the showcase the first time; a <c>.lunelle</c> file opened is unpacked
-/// beside it, as a folder to edit.
+/// Where the studio keeps music of its own: <c>Lunelle Studio</c> in the user's documents (on an iPhone or iPad, the
+/// app's Documents folder, which the Files app shows). The project it opens when given none is <c>Showcase</c>
+/// there, made
+/// from the showcase the first time; on the desktop a <c>.lunelle</c> file opened is unpacked beside it, as a folder
+/// to edit.
 /// </summary>
 internal static class StudioHome
 {

@@ -98,7 +98,7 @@ Lunelle's [`docs/synth.md`](https://github.com/AtomicBlom/Lunelle/blob/master/do
 Sirrow's RemoteIO output (`BinaryVibrance.Sirrow.iOS`). It compiles the app's sources a host without Roslyn takes, as the
 browser does, and so a project is always music files alone, with no extension. The music is in the app's Documents
 folder, `Lunelle Studio` there, which the Files app shows: the showcase the first time, and rendered exports under
-`Exports`. It needs a Mac with Xcode and the `ios` workload, and Kaldra's checkout (its iOS host isn't packaged), so it is
+`Exports`. The studio's settings are in the app's Library, which the Files app doesn't show. It needs a Mac with Xcode and the `ios` workload, and Kaldra's checkout (its iOS host isn't packaged), so it is
 in no solution:
 
 ```

@@ -186,6 +186,40 @@ public class WorkbenchFolderTests
 	}
 
 	[Test]
+	public void Over_files_that_hear_only_their_own_writes_a_change_made_elsewhere_is_taken_up_when_read_again()
+	{
+		var folder = MakeFolder();
+		try
+		{
+			using var session = new OfflineSession();
+			using var workbench = new Workbench(session.Engine, session.Engine.Master, new WorkbenchCatalog()) { Files = new DiskFiles(hearsOwnWritesOnly: true) };
+			using var host = WorkbenchFolder.Open(folder, workbench);
+			host.Update();
+			var first = host.Current.ShouldNotBeNull();
+
+			// Another app's save, as an iPhone's or iPad's app never hears it: nothing is read until the host asks
+			File.WriteAllText(Path.Combine(folder, "Songs", "tune.song.json"), Song(90));
+			Thread.Sleep(400);
+			host.Update();
+			host.Current.ShouldBeSameAs(first);
+
+			host.ReadAgain();
+			var deadline = Stopwatch.StartNew();
+			while (ReferenceEquals(host.Current, first) && deadline.Elapsed < TimeSpan.FromSeconds(10))
+			{
+				host.Update();
+				Thread.Sleep(20);
+			}
+			host.Current.ShouldNotBeSameAs(first);
+			host.Current!.Songs.Single().Build().Tempo.ShouldBe(90f);
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[Test]
 	public void A_workbench_over_a_document_undoes_and_saves_its_edits_and_the_music_follows()
 	{
 		var root = Path.Combine(Path.GetTempPath(), "lunelle-studio-document-" + Guid.NewGuid().ToString("N")[..8]);

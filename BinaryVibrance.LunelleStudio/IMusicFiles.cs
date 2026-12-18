@@ -37,8 +37,10 @@ public interface IMusicFiles
 
 	/// <summary>
 	/// Calls <paramref name="changed"/> with a file's full path whenever a file under <paramref name="folder"/> is written,
-	/// made, removed or renamed, by the workbench or anything else, until the result is disposed. It may be called on
-	/// any thread.
+	/// made, removed or renamed, until the result is disposed. Where the host can watch its files, that is by the workbench
+	/// or
+	/// anything else; where it can't (an iPhone's or iPad's app, the browser), by these files alone, and the host reads the
+	/// folder again as it comes back on screen (<see cref="WorkbenchFolder.ReadAgain"/>). It may be called on any thread.
 	/// </summary>
 	IDisposable Watch(string folder, Action<string> changed);
 }
@@ -132,9 +134,10 @@ public sealed class DiskFiles : IMusicFiles
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// Where the platform can't watch the disk (iOS, tvOS, the browser: no <see cref="FileSystemWatcher"/>), only the
-	/// workbench's own writes and removals through these files are heard, as <c>BrowserFiles</c> hears them; a change
-	/// another app makes to the folder is read when the project next opens.
+	/// Where the platform can't watch the disk (an iPhone's or iPad's app, tvOS, the browser: no <see cref="FileSystemWatcher"/>),
+	/// only the workbench's own writes and removals through these files are heard, as <c>BrowserFiles</c> hears them; a change
+	/// another app makes to the folder is read as the studio comes back on screen (<see cref="WorkbenchFolder.ReadAgain"/>), or
+	/// when the project next opens.
 	/// </remarks>
 	public IDisposable Watch(string folder, Action<string> changed)
 	{

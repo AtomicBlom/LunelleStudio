@@ -329,7 +329,13 @@ public sealed partial class WorkbenchApp(string projectPath, IWorkbenchExtension
 		KeepState();
 	}
 
-	protected override void OnResumed() => Audio.Resume();
+	// Back on screen: the music plays on, and a folder of music is read again. An iPhone's or iPad's app hears only its own
+	// writes (DiskFiles), so a song another app changed meanwhile is taken up here; elsewhere the watch already has it
+	protected override void OnResumed()
+	{
+		Audio.Resume();
+		_folder?.ReadAgain();
+	}
 
 	protected override void UnloadContent()
 	{

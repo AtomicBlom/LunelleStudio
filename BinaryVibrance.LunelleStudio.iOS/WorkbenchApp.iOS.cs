@@ -6,8 +6,8 @@ namespace BinaryVibrance.LunelleStudio.App;
 
 // The iPhone's and iPad's studio: music files alone in the app's Documents folder, as the browser's are in its storage,
 // and nothing compiled. Its one project is saved as a .lunelle file and replaced by one, from two buttons at the
-// transport's end, as the browser's is. The host shows no file picker: the Files app is how a file comes and goes, in
-// Lunelle Studio there. Rendered exports go beside the music too.
+// transport's end, as the browser's is. A file comes and goes through the Files app, in Lunelle Studio there. Rendered
+// exports go beside the music too.
 public sealed partial class WorkbenchApp
 {
 	// Where the Files app shows what the app keeps

@@ -7,8 +7,7 @@ name: iOS
 #
 # The studio builds on the engine, the audio, the synth and Vysara from checkouts beside it (build/Sources.props), laid
 # out here as siblings, each on its default branch as the Studio workflow takes them: a change here that needs one there
-# passes once that one is merged. Until the engine's Metal backend and iOS host (AtomicBlom/Kaldra#175, #176) and Sirrow's
-# iOS output (AtomicBlom/Sirrow#11) are, a run by hand names their branches: kaldra_ref metal-upload-grow, sirrow_ref ios.
+# passes once that one is merged. A run by hand can name another branch, tag or commit for each.
 on:
   push:
     branches: [master]
@@ -156,8 +155,9 @@ jobs:
           # Long enough for the showcase to open and the workbench to lay itself out
           sleep 8
           xcrun simctl io "$ipad" screenshot artifacts/simulator.png || true
-          # terminate waits for the app to exit, and .NET's shutdown on SIGTERM can outlast any patience; iOS itself ends
-          # an app with SIGKILL, so after ten seconds the app gets that instead
+          # terminate waits for the app to exit, which the app doesn't do on SIGTERM
+          # (https://github.com/AtomicBlom/LunelleStudio/issues/32); iOS itself ends an app with SIGKILL, so after ten
+          # seconds the app gets that instead
           xcrun simctl terminate "$ipad" "$APP_ID" &
           terminating=$!
           for _ in $(seq 10); do

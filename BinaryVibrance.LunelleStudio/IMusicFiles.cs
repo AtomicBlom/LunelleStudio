@@ -37,10 +37,10 @@ public interface IMusicFiles
 
 	/// <summary>
 	/// Calls <paramref name="changed"/> with a file's full path whenever a file under <paramref name="folder"/> is written,
-	/// made, removed or renamed, until the result is disposed. Where the host can watch its files, that is by the workbench
-	/// or
-	/// anything else; where it can't (an iPhone's or iPad's app, the browser), by these files alone, and the host reads the
-	/// folder again as it comes back on screen (<see cref="WorkbenchFolder.ReadAgain"/>). It may be called on any thread.
+	/// made, removed or renamed, until the result is disposed. Where the host can watch its files, that is by the
+	/// workbench or anything else; where it can't (an iPhone's or iPad's app, the browser), by these files alone, and the
+	/// host reads the folder again as it comes back on screen (<see cref="WorkbenchFolder.ReadAgain"/>). It may be called on
+	/// any thread.
 	/// </summary>
 	IDisposable Watch(string folder, Action<string> changed);
 }

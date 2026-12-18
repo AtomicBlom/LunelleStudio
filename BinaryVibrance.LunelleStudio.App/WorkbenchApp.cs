@@ -8,6 +8,7 @@ using BinaryVibrance.Vysara;
 using BinaryVibrance.Lunelle.Music;
 using BinaryVibrance.Vysara.Controls;
 using BinaryVibrance.Vysara.Controls.Primitives;
+using BinaryVibrance.Vysara.Extensions;
 
 namespace BinaryVibrance.LunelleStudio.App;
 
@@ -129,6 +130,9 @@ public sealed partial class WorkbenchApp(string projectPath, IWorkbenchExtension
 		else
 			OpenProject();
 		var view = new WorkbenchView(_workbench.ViewModel);
+		// Clear of a phone's camera cutout, rounded corners and home indicator (BeforeRender hands the root how far in they
+		// reach), with the background still to the screen's edges; a desktop window has none
+		SafeArea.SetEdges(view, SafeAreaEdges.All);
 		extension?.Attach(new WorkbenchExtensionContext(_workbench, Audio, view.TransportExtras, arguments ?? []));
 		AddSave(view);
 		AddExports(view);
@@ -304,6 +308,7 @@ public sealed partial class WorkbenchApp(string projectPath, IWorkbenchExtension
 	protected override void BeforeRender(FrameTime time)
 	{
 		_view.Root.LayoutScale = WorkbenchView.FitScale(SurfaceSize, DisplayScale);
+		_view.Root.SafeAreaInsets = SafeAreaInsets.ToThickness();
 		_ui.Tick(time.DeltaSeconds, (float)time.TotalSeconds, SurfaceSize);
 		WorkbenchFocus.KeepKeys(_ui.Focus);
 		_ui.Render();

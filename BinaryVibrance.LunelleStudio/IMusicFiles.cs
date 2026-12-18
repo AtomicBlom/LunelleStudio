@@ -47,17 +47,20 @@ public interface IMusicFiles
 public sealed class DiskFiles : IMusicFiles
 {
 	/// <summary>The one there is.</summary>
-	public static DiskFiles Instance { get; } = new();
+	/// <remarks>
+	/// It hears only its own writes where there is no <see cref="FileSystemWatcher"/>: an iPhone's or iPad's app, tvOS and
+	/// the browser. A Mac Catalyst app, which says it is iOS too, has one.
+	/// </remarks>
+	public static DiskFiles Instance { get; } = new(hearsOwnWritesOnly: (OperatingSystem.IsIOS() && !OperatingSystem.IsMacCatalyst()) || OperatingSystem.IsTvOS() || OperatingSystem.IsBrowser());
 
-	private DiskFiles()
-	{
-	}
+	// The disk as the platform can watch it (Instance), or heard only through these files, as a test chooses
+	internal DiskFiles(bool hearsOwnWritesOnly) => HearsOwnWritesOnly = hearsOwnWritesOnly;
 
 	/// <inheritdoc/>
 	public bool Exists(string path) => File.Exists(path);
 
 	// Where there is no FileSystemWatcher, Watch hears the writes and removals made here, under these
-	private static bool HearsOwnWritesOnly => OperatingSystem.IsIOS() || OperatingSystem.IsTvOS() || OperatingSystem.IsBrowser();
+	private bool HearsOwnWritesOnly { get; }
 
 	private readonly Lock _gate = new();
 	private readonly List<(string Folder, Action<string> Changed)> _watches = [];

@@ -64,7 +64,8 @@ public sealed partial class WorkbenchApp(string projectPath, IWorkbenchExtension
 	// Whether a project with code has built its music
 	private partial bool ProjectHasMusic();
 
-	// The host's own controls at the transport's end (the browser's export and import)
+	// The host's own controls at the transport's end (the desktop's open and export; the browser's, an iPhone's or an iPad's
+	// export and import)
 	partial void AddControls(WorkbenchView view);
 
 	protected override void Configure(AppOptions options)

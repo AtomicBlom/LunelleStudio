@@ -96,15 +96,22 @@ Lunelle's [`docs/synth.md`](https://github.com/AtomicBlom/Lunelle/blob/master/do
 
 `BinaryVibrance.LunelleStudio.iOS` is the same workbench on Kaldra's iOS host, drawn with Metal, the music through
 Sirrow's RemoteIO output (`BinaryVibrance.Sirrow.iOS`). It compiles the app's sources a host without Roslyn takes, as the
-browser does, and so a project is always music files alone, with no extension. The music is in the app's Documents
-folder, `Lunelle Studio` there, which the Files app shows: the showcase the first time, and rendered exports under
-`Exports`. The studio's settings are in the app's Library, which the Files app doesn't show. It needs a Mac with Xcode and the `ios` workload, and Kaldra's checkout (its iOS host isn't packaged), so it is
-in no solution:
+browser does, and so a project is always music files alone, with no extension. It needs a Mac with Xcode and the `ios`
+workload, and Kaldra's checkout (its iOS host isn't packaged), so it is in no solution:
 
 ```
 dotnet build BinaryVibrance.LunelleStudio.iOS -c Release -r iossimulator-arm64 -p:SlangCompiler=<macOS slangc>
 dotnet publish BinaryVibrance.LunelleStudio.iOS -c Release -r ios-arm64 -p:SlangCompiler=<macOS slangc> -p:EnableCodeSigning=false
 ```
+
+- **One project, through the Files app.** The music is in the app's Documents folder, `Lunelle Studio` there, which the
+  Files app shows under On My iPhone (or iPad): the showcase the first time, and rendered exports under `Exports`. As in
+  the browser, **export** on the transport saves the project there as a `.lunelle` file, and **import** lists the
+  `.lunelle` files (or zips) in the app's Documents folder and in `Lunelle Studio`, and replaces the project with the
+  one chosen, at a second tap. The host shows no file picker: a file comes and goes through the Files app.
+- **Changes made elsewhere.** The app can't watch its folder, so a song another app changes while the studio runs is
+  taken up as the studio comes back on screen (beside it in Split View, the next time it does). The studio's settings
+  are in the app's Library, which the Files app doesn't show.
 
 The `iOS` workflow builds it on a GitHub-hosted Mac beside the engine's, Sirrow's, Lunelle's and Vysara's checkouts, runs
 it in an iPad simulator, keeping a picture and the log, and makes an unsigned `.ipa` for whoever installs it to sign. The

@@ -73,8 +73,8 @@ public sealed partial class WorkbenchApp(string projectPath, IWorkbenchExtension
 		options.Width = 1280;
 		options.Height = 800;
 		// Vulkan where it is; on Windows, DirectX 12 where it isn't (the host takes the first backend available then).
-		// --backend still chooses
-		if (!OperatingSystem.IsBrowser())
+		// --backend still chooses. The browser has WebGPU alone, and an iPhone or iPad Metal alone
+		if (!OperatingSystem.IsBrowser() && !OperatingSystem.IsIOS())
 			options.EngineSettings.PreferredBackend ??= "Vulkan";
 	}
 

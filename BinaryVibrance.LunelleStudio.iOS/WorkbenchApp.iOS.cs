@@ -15,7 +15,7 @@ public sealed partial class WorkbenchApp
 			Directory.CreateDirectory(folder);
 			foreach (var (name, bytes) in files)
 				File.WriteAllBytes(Path.Combine(folder, name), bytes);
-			return Task.FromResult($"Saved {string.Join(", ", files.Select(f => f.Name))} in Lunelle Studio/Exports (the Files app, On My iPad).");
+			return Task.FromResult($"Saved {string.Join(", ", files.Select(f => f.Name))} in Lunelle Studio/Exports, which the Files app shows under On My iPhone (or iPad).");
 		}
 		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
 		{

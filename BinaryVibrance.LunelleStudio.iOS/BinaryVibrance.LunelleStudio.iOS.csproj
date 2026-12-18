@@ -39,7 +39,9 @@
 		<ApplicationId>com.atomicblom.lunellestudio</ApplicationId>
 		<ApplicationTitle>Lunelle Studio</ApplicationTitle>
 		<ApplicationVersion>1</ApplicationVersion>
-		<ApplicationDisplayVersion>$(LunelleStudioVersion)</ApplicationDisplayVersion>
+		<!-- The studio's version without its prerelease part: iOS takes up to three numbers here (CFBundleShortVersionString),
+		     and App Store Connect refuses an app whose version has more -->
+		<ApplicationDisplayVersion>$([System.Text.RegularExpressions.Regex]::Replace('$(LunelleStudioVersion)', '[-+].*$', ''))</ApplicationDisplayVersion>
 		<AppBundleManifest>Info.plist</AppBundleManifest>
 		<!-- The workbench's own shaders, the desktop's and the browser's, embedded as Metal source -->
 		<KaldraShaderSourceDir>$(MSBuildProjectDirectory)\..\BinaryVibrance.LunelleStudio.App\Shaders</KaldraShaderSourceDir>

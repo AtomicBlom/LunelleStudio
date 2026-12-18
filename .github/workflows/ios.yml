@@ -6,8 +6,9 @@ name: iOS
 # their own Apple account (Sideloadly, AltStore). The run fails if the app logs a Kaldra failure or never draws a frame.
 #
 # The studio builds on the engine, the audio, the synth and Vysara from checkouts beside it (build/Sources.props), laid
-# out here as siblings. The engine's Metal backend and iOS host are on its metal-upload-grow branch (metal-backend with a fix), and Sirrow's iOS output on
-# its ios branch, until they are merged; a run by hand can name others.
+# out here as siblings, each on its default branch as the Studio workflow takes them: a change here that needs one there
+# passes once that one is merged. Until the engine's Metal backend and iOS host (AtomicBlom/Kaldra#175, #176) and Sirrow's
+# iOS output (AtomicBlom/Sirrow#11) are, a run by hand names their branches: kaldra_ref metal-upload-grow, sirrow_ref ios.
 on:
   push:
     branches: [master]
@@ -15,11 +16,11 @@ on:
   workflow_dispatch:
     inputs:
       kaldra_ref:
-        description: The engine's branch, tag or commit
-        default: metal-upload-grow
+        description: The engine's branch, tag or commit (its default branch when empty)
+        default: ''
       sirrow_ref:
-        description: Sirrow's branch, tag or commit
-        default: ios
+        description: Sirrow's branch, tag or commit (its default branch when empty)
+        default: ''
       lunelle_ref:
         description: Lunelle's branch, tag or commit (its default branch when empty)
         default: ''
@@ -59,14 +60,14 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: AtomicBlom/Kaldra
-          ref: ${{ inputs.kaldra_ref || 'metal-upload-grow' }}
+          ref: ${{ inputs.kaldra_ref }}
           path: Kaldra
 
       - name: Check out the audio
         uses: actions/checkout@v4
         with:
           repository: AtomicBlom/Sirrow
-          ref: ${{ inputs.sirrow_ref || 'ios' }}
+          ref: ${{ inputs.sirrow_ref }}
           path: Sirrow
 
       - name: Check out the synth

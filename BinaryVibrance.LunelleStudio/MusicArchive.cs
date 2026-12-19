@@ -76,6 +76,23 @@ public static class MusicArchive
 		}
 	}
 
+	/// <summary>
+	/// The project under <paramref name="folder"/> replaced by the one in <paramref name="archive"/>: every file there
+	/// removed, what the workbench was doing with the old one too, and the archive's written in their place. Returns how many
+	/// files it holds.
+	/// </summary>
+	/// <exception cref="InvalidDataException">It isn't a project's file, and nothing is changed.</exception>
+	public static int Replace(IMusicFiles files, string folder, byte[] archive)
+	{
+		ArgumentNullException.ThrowIfNull(files);
+		var incoming = Unpack(archive);
+		foreach (var path in files.List(folder).ToList())
+			files.Delete(Path.Combine(folder, path));
+		foreach (var (path, bytes) in incoming)
+			files.WriteBytes(Path.Combine(folder, path), bytes);
+		return incoming.Count;
+	}
+
 	// Whether the folder holds just what the archive does (what is never a project's aside)
 	private static bool Holds(IMusicFiles files, string folder, IReadOnlyList<(string Path, byte[] Bytes)> incoming)
 	{

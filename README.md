@@ -10,6 +10,7 @@ split out of the [Kaldra engine](https://github.com/AtomicBlom/Kaldra), once cal
 | `BinaryVibrance.LunelleStudio` | The workbench's model, view models and Vysara views, with no window: the API an extension is written against. |
 | `BinaryVibrance.LunelleStudio.Projects` | A music project opened from its `.csproj` and compiled in-process with Roslyn, recompiled on each save. |
 | `BinaryVibrance.LunelleStudio.App` | `lunelle-studio`, the app: a window on the engine, the music through Sirrow's SDL 3 output; or, with `-r browser-wasm`, the same in the browser ("In the browser"). |
+| `BinaryVibrance.LunelleStudio.iOS` | The app on an iPhone or iPad ("On an iPhone or iPad"). |
 | `BinaryVibrance.LunelleStudio.Tests` | The tests. |
 | `samples/HelloSynth` | The project `lunelle-studio new` starts from. |
 | `samples/Showcase` | Six songs of music files alone, arranged by their cues as they play, every sound Lunelle's own library's: the first project the studio opens, and a tour of what the files can say (its `README.md`). |
@@ -90,6 +91,34 @@ dotnet run --file <Kaldra's checkout>/tools/kaldra-serve.cs -- <dir> --no-isolat
   music rendered in real time.
 
 Lunelle's [`docs/synth.md`](https://github.com/AtomicBlom/Lunelle/blob/master/docs/synth.md), sections 5 and 6, is the guide.
+
+## On an iPhone or iPad
+
+`BinaryVibrance.LunelleStudio.iOS` is the same workbench on Kaldra's iOS host, drawn with Metal, the music through
+Sirrow's RemoteIO output (`BinaryVibrance.Sirrow.iOS`) as a music app's: it plays with the Ring/Silent switch at
+silent, and stops other apps' audio. It compiles the app's sources a host without Roslyn takes, as the browser does,
+and so a project is always music files alone, with no extension. It needs a Mac with Xcode and the `ios` workload, and
+takes Kaldra's iOS host and Metal backend from Kaldra's checkout. It is in no solution, so the desktop build never
+needs the workload:
+
+```
+dotnet build BinaryVibrance.LunelleStudio.iOS -c Release -r iossimulator-arm64 -p:SlangCompiler=<macOS slangc>
+dotnet publish BinaryVibrance.LunelleStudio.iOS -c Release -r ios-arm64 -p:SlangCompiler=<macOS slangc> -p:EnableCodeSigning=false
+```
+
+- **One project, through the Files app.** The music is in the app's Documents folder, `Lunelle Studio` there, which the
+  Files app shows under On My iPhone (or iPad): the showcase the first time, and rendered exports under `Exports`. As in
+  the browser, **export** on the transport saves the project there as a `.lunelle` file, and **import** lists the
+  `.lunelle` files (or zips) in the app's Documents folder and in `Lunelle Studio`, and replaces the project with the
+  one chosen, at a second tap.
+- **Changes made elsewhere.** The app can't watch its folder, so a song another app changes while the studio runs is
+  taken up as the studio comes back on screen (beside it in Split View, the next time it does). The studio's settings
+  are in the app's Library, which the Files app doesn't show.
+
+The `iOS` workflow, run on a release-candidate tag (`rc/…`) or by hand, builds it on a GitHub-hosted Mac beside the
+engine's, Sirrow's, Lunelle's and Vysara's checkouts, runs it in an iPad simulator, keeping a picture and the log, and
+makes an unsigned `.ipa` for whoever installs it to sign. It is a release check, not run on pull requests, so a change
+to the iOS app should run it by hand (`gh workflow run ios.yml --ref <branch>`).
 
 ## Building
 

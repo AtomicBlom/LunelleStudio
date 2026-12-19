@@ -8,6 +8,7 @@ using BinaryVibrance.Vysara;
 using BinaryVibrance.Lunelle.Music;
 using BinaryVibrance.Vysara.Controls;
 using BinaryVibrance.Vysara.Controls.Primitives;
+using BinaryVibrance.Vysara.Extensions;
 
 namespace BinaryVibrance.LunelleStudio.App;
 
@@ -19,8 +20,9 @@ namespace BinaryVibrance.LunelleStudio.App;
 /// <para>
 /// Given a folder of music files alone (<paramref name="filesAlone"/>), nothing is compiled: the folder is read as
 /// <see cref="Lunelle.Music.MusicFolder"/> and read again on each save (<see cref="WorkbenchFolder"/>), and it has no
-/// extension. Its files are <paramref name="files"/>: the disk, or the browser's storage, where a project is always
-/// music files alone (Web/WorkbenchApp.Web.cs). Compiling a project is the desktop's alone (WorkbenchApp.Desktop.cs).
+/// extension. Its files are <paramref name="files"/>: the disk, or the browser's storage. In the browser
+/// (Web/WorkbenchApp.Web.cs) and on an iPhone or iPad (WorkbenchApp.iOS.cs, in the iOS project) a project is always music
+/// files alone. Compiling a project is the desktop's alone (WorkbenchApp.Desktop.cs).
 /// </para>
 /// </summary>
 public sealed partial class WorkbenchApp(string projectPath, IWorkbenchExtension? extension = null, IReadOnlyList<string>? arguments = null, string? extensionProject = null, bool filesAlone = false, IMusicFiles? files = null) : KaldraApplication
@@ -45,9 +47,9 @@ public sealed partial class WorkbenchApp(string projectPath, IWorkbenchExtension
 	private StudioSettings _settings = null!;
 	private double _sinceSave;
 
-	// The music's audio, through the output Program registers (SDL 3, or the browser's AudioWorklet): updated once a
-	// frame, paused while the window is off screen, closed as the window closes. It keeps the default unfocused volume
-	// (1): the music plays on while another window, the editor, has the focus
+	// The music's audio, through the output Program registers (SDL 3, the browser's AudioWorklet, or iOS's RemoteIO
+	// unit): updated once a frame, paused while the window is off screen, closed as the window closes. It keeps the
+	// default unfocused volume (1): the music plays on while another window, the editor, has the focus
 	private AudioEngine Audio { get; set; } = null!;
 
 	private string Name => filesAlone ? Path.GetFileName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(projectPath))) : Path.GetFileNameWithoutExtension(projectPath);
@@ -63,7 +65,8 @@ public sealed partial class WorkbenchApp(string projectPath, IWorkbenchExtension
 	// Whether a project with code has built its music
 	private partial bool ProjectHasMusic();
 
-	// The host's own controls at the transport's end (the browser's export and import)
+	// The host's own controls at the transport's end (the desktop's open and export; the browser's, an iPhone's or an iPad's
+	// export and import)
 	partial void AddControls(WorkbenchView view);
 
 	protected override void Configure(AppOptions options)
@@ -72,8 +75,8 @@ public sealed partial class WorkbenchApp(string projectPath, IWorkbenchExtension
 		options.Width = 1280;
 		options.Height = 800;
 		// Vulkan where it is; on Windows, DirectX 12 where it isn't (the host takes the first backend available then).
-		// --backend still chooses
-		if (!OperatingSystem.IsBrowser())
+		// --backend still chooses. The browser has WebGPU alone, and an iPhone or iPad Metal alone
+		if (!OperatingSystem.IsBrowser() && !OperatingSystem.IsIOS())
 			options.EngineSettings.PreferredBackend ??= "Vulkan";
 	}
 
@@ -81,6 +84,7 @@ public sealed partial class WorkbenchApp(string projectPath, IWorkbenchExtension
 	{
 		var audio = new AudioOptions();
 		Audio = new AudioEngine(AudioOutput.Open(audio), audio);
+		Console.WriteLine($"[studio] audio through {Audio.Device.Backend}: {Audio.Device.Name}");
 
 		Engine.DefineTechnique("background", new TechniqueDescriptor("background"));
 		_glow = new Glow(Engine);
@@ -128,6 +132,9 @@ public sealed partial class WorkbenchApp(string projectPath, IWorkbenchExtension
 		else
 			OpenProject();
 		var view = new WorkbenchView(_workbench.ViewModel);
+		// Clear of a phone's camera cutout, rounded corners and home indicator (BeforeRender hands the root how far in they
+		// reach), with the background still to the screen's edges; a desktop window has none
+		SafeArea.SetEdges(view, SafeAreaEdges.All);
 		extension?.Attach(new WorkbenchExtensionContext(_workbench, Audio, view.TransportExtras, arguments ?? []));
 		AddSave(view);
 		AddExports(view);
@@ -191,7 +198,8 @@ public sealed partial class WorkbenchApp(string projectPath, IWorkbenchExtension
 		view.TransportExtras.Children.Add(button);
 	}
 
-	// The host's way to keep rendered files: a folder the user chooses (the desktop), or downloads (the browser); what it said
+	// The host's way to keep rendered files: a folder the user chooses (the desktop), downloads (the browser), or
+	// Lunelle Studio/Exports in the app's Documents folder (an iPhone or iPad); what it said
 	private partial Task<string> DeliverAsync(IReadOnlyList<(string Name, byte[] Bytes)> files);
 
 	// Exports, at the transport's end: the open song's, each rendered to a WAV (or all of them), and a new one recorded from
@@ -292,9 +300,18 @@ public sealed partial class WorkbenchApp(string projectPath, IWorkbenchExtension
 		_settings.Save(_files);
 	}
 
+	// Where the workbench is (once it has come back to it) and the studio's settings, kept for the next time it opens
+	private void KeepState()
+	{
+		if (_restore is null)
+			_state.Save(_workbench.CaptureState());
+		SaveSettings();
+	}
+
 	protected override void BeforeRender(FrameTime time)
 	{
 		_view.Root.LayoutScale = WorkbenchView.FitScale(SurfaceSize, DisplayScale);
+		_view.Root.SafeAreaInsets = SafeAreaInsets.ToThickness();
 		_ui.Tick(time.DeltaSeconds, (float)time.TotalSeconds, SurfaceSize);
 		WorkbenchFocus.KeepKeys(_ui.Focus);
 		_ui.Render();
@@ -305,17 +322,29 @@ public sealed partial class WorkbenchApp(string projectPath, IWorkbenchExtension
 
 	protected override void OnFocusChanged(bool focused) => Audio.SetFocused(focused);
 
-	protected override void OnSuspending() => Audio.Pause();
+	// Off screen: the music pauses. A phone may end the app from here with no further call, not even UnloadContent, so what
+	// the editors hold goes to the document's journal, and where the workbench is and the studio's settings are kept, as
+	// closing keeps them; minimised on the desktop, that does no harm
+	protected override void OnSuspending()
+	{
+		Audio.Pause();
+		_workbench.Flush();
+		KeepState();
+	}
 
-	protected override void OnResumed() => Audio.Resume();
+	// Back on screen: the music plays on, and a folder of music is read again. An iPhone's or iPad's app hears only its own
+	// writes (DiskFiles), so a song another app changed meanwhile is taken up here; elsewhere the watch already has it
+	protected override void OnResumed()
+	{
+		Audio.Resume();
+		_folder?.ReadAgain();
+	}
 
 	protected override void UnloadContent()
 	{
 		try
 		{
-			if (_restore is null)
-				_state.Save(_workbench.CaptureState());
-			SaveSettings();
+			KeepState();
 			CloseProject();
 			_folder?.Dispose();
 			_workbench.Dispose();

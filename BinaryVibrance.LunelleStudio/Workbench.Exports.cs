@@ -207,9 +207,9 @@ public sealed partial class Workbench
 		foreach (var move in recording.OrderBy(e => e.Bar).ThenBy(e => e.Beat))
 		{
 			if (move.Cue is { } cue && ViewModel.Cues.FirstOrDefault(c => c.Name == cue) is { } row)
-				events.Add(new JsonObject { ["at"] = $"{move.Bar}:{move.Beat}", ["cue"] = cue, ["to"] = JsonNode.Parse(Value(row.Cue, move.Value!.Value)) });
+				events.Add((JsonNode)new JsonObject { ["at"] = $"{move.Bar}:{move.Beat}", ["cue"] = cue, ["to"] = JsonNode.Parse(Value(row.Cue, move.Value!.Value)) });
 			else if (move.Track is { } track)
-				events.Add(new JsonObject
+				events.Add((JsonNode)new JsonObject
 				{
 					["at"] = $"{move.Bar}:{move.Beat}",
 					["track"] = track,
@@ -225,7 +225,7 @@ public sealed partial class Workbench
 		{
 			if (song["exports"] is not JsonArray exports)
 				song["exports"] = exports = [];
-			exports.Add(export);
+			exports.Add((JsonNode)export);
 		});
 		_editor.Save();
 		Seal();

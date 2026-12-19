@@ -91,7 +91,7 @@ internal sealed partial class Inspector
 						card.Children.Add(fields);
 					}
 					var add = SmallButton("Add copy", "Another copy of each note, a sixteenth later");
-					add.Click += (_, _) => Change(list => ((JsonArray)Effect(list)["copies"]!).Add(new JsonObject { ["time"] = "1/16" }), true);
+					add.Click += (_, _) => Change(list => ((JsonArray)Effect(list)["copies"]!).Add((JsonNode)new JsonObject { ["time"] = "1/16" }), true);
 					add.Margin = new Thickness(8f, 0f, 0f, 0f);
 					card.Children.Add(add);
 					break;
@@ -101,13 +101,13 @@ internal sealed partial class Inspector
 
 		var adds = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0f, 2f, 0f, 4f) };
 		var addDouble = SmallButton("+ Double", "A copy of each note a 64th later, a few cents sharp, on the left: a doubled part");
-		addDouble.Click += (_, _) => Change(list => list.Add(new JsonObject
+		addDouble.Click += (_, _) => Change(list => list.Add((JsonNode)new JsonObject
 		{
 			["fx"] = "double",
 			["copies"] = new JsonArray(new JsonObject { ["time"] = "1/64", ["cents"] = 4, ["pan"] = -0.6 }),
 		}), true);
 		var addEcho = SmallButton("+ Echo", "Three repeats an eighth apart, each 6 dB quieter, bouncing left and right");
-		addEcho.Click += (_, _) => Change(list => list.Add(new JsonObject
+		addEcho.Click += (_, _) => Change(list => list.Add((JsonNode)new JsonObject
 		{
 			["fx"] = "double",
 			["time"] = "1/8",
@@ -117,7 +117,7 @@ internal sealed partial class Inspector
 		}), true);
 		var addHumanise = SmallButton("+ Humanise", "A player's looseness in timing and velocity; first, copies echo it exactly, after a double each copy is loosened on its own");
 		addHumanise.IsEnabled = !effects.Any(e => e?["fx"]?.GetValue<string>() == "humanise");
-		addHumanise.Click += (_, _) => Change(list => list.Add(new JsonObject { ["fx"] = "humanise", ["ms"] = 6, ["velocity"] = 0.1 }), true);
+		addHumanise.Click += (_, _) => Change(list => list.Add((JsonNode)new JsonObject { ["fx"] = "humanise", ["ms"] = 6, ["velocity"] = 0.1 }), true);
 		adds.Children.Add(addDouble);
 		adds.Children.Add(addEcho);
 		adds.Children.Add(addHumanise);
@@ -267,7 +267,7 @@ internal sealed partial class Inspector
 			var pans = new JsonArray();
 			foreach (var part in shown.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
 				if (double.TryParse(part, NumberStyles.Float, CultureInfo.InvariantCulture, out var pan))
-					pans.Add(Math.Clamp(pan, -1d, 1d));
+					pans.Add((JsonNode)Math.Clamp(pan, -1d, 1d));
 			change(list =>
 			{
 				if (pans.Count == 0)

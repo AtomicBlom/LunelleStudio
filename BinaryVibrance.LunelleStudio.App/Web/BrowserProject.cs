@@ -13,17 +13,9 @@ internal static class BrowserProject
 	public static void StartIfEmpty(BrowserFiles files) => StarterProject.SeedIfEmpty(files, Folder);
 
 	/// <summary>
-	/// The project replaced by a <c>.lunelle</c> file's (<see cref="MusicArchive"/>), what the workbench was doing with
-	/// the old one too; returns how many files it holds.
+	/// The project replaced by a <c>.lunelle</c> file's (<see cref="MusicArchive.Replace"/>), what the workbench was
+	/// doing with the old one too; returns how many files it holds.
 	/// </summary>
 	/// <exception cref="InvalidDataException">It isn't a project's file, and nothing is changed.</exception>
-	public static int Import(BrowserFiles files, byte[] archive)
-	{
-		var incoming = MusicArchive.Unpack(archive);
-		foreach (var path in files.List(Folder).ToList())
-			files.Delete(Path.Combine(Folder, path));
-		foreach (var (path, bytes) in incoming)
-			files.WriteBytes(Path.Combine(Folder, path), bytes);
-		return incoming.Count;
-	}
+	public static int Import(BrowserFiles files, byte[] archive) => MusicArchive.Replace(files, Folder, archive);
 }

@@ -21,7 +21,8 @@ A track's inspector in Arrange has **Macros**: a slider for each macro its patch
 
 - **render** renders the export with Lunelle's `SongExport`, the edits saved first so it is what the project now says,
   to `<song>--<export>.wav`. The same export renders the same bytes every time (exports.md §6). On the desktop the
-  studio asks for a folder to write into; in the browser each file is a download.
+  studio asks for a folder to write into; in the browser each file is a download; on an iPhone or iPad the files go
+  to `Lunelle Studio/Exports` in the app's Documents folder, which the Files app shows.
 - **play** plays the export live: its cues where it starts them (else the song's previews), from its start section,
   each event applied as the song reaches it (a cue set or ramped, a track's macro held, ramped or let go, a jump), and
   stopped at its end. Live, an event lands on the beat it names as the player reaches it; the render is the exact one.

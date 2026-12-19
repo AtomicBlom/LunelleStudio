@@ -67,6 +67,30 @@ public sealed class WorkbenchFolder : IDisposable
 		Workbench.ReportRead(FolderCatalog.Problems(taken.Folder), taken.Took);
 	}
 
+	/// <summary>
+	/// Reads the folder again once any saves have settled, as a change to one of its music files does. A host whose files
+	/// hear only its own writes (an iPhone's or iPad's app, <see cref="DiskFiles"/>) calls it as it comes back on screen, so
+	/// what another app changed meanwhile is taken up.
+	/// </summary>
+	public void ReadAgain()
+	{
+		var debounce = new CancellationTokenSource();
+		Interlocked.Exchange(ref _debounce, debounce)?.Cancel();
+		_ = Task.Delay(Settle, debounce.Token).ContinueWith(t =>
+		{
+			if (t.IsCanceled)
+				return;
+			try
+			{
+				Read();
+			}
+			catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+			{
+				// Mid-save, or a folder removed under it: the next change reads again
+			}
+		}, TaskScheduler.Default);
+	}
+
 	/// <summary>Stops watching the folder.</summary>
 	public void Dispose()
 	{
@@ -97,20 +121,6 @@ public sealed class WorkbenchFolder : IDisposable
 			|| !(relative.EndsWith(".json", StringComparison.OrdinalIgnoreCase) || !Path.HasExtension(relative)
 				|| Path.GetExtension(relative) is ".wav" or ".ogg" or ".flac" or ".mp3"))
 			return;
-		var debounce = new CancellationTokenSource();
-		Interlocked.Exchange(ref _debounce, debounce)?.Cancel();
-		_ = Task.Delay(Settle, debounce.Token).ContinueWith(t =>
-		{
-			if (t.IsCanceled)
-				return;
-			try
-			{
-				Read();
-			}
-			catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-			{
-				// Mid-save, or a folder removed under it: the next change reads again
-			}
-		}, TaskScheduler.Default);
+		ReadAgain();
 	}
 }

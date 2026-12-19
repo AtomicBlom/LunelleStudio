@@ -4,7 +4,7 @@ namespace BinaryVibrance.LunelleStudio.App;
 
 /// <summary>
 /// The themes' typefaces, baked at build time into atlases under <c>fonts\</c> beside the app (the project's
-/// <c>Assets/Fonts</c>), or into the app itself in the browser, which has no folder beside it; each loaded the first time
+/// <c>Assets/Fonts</c>), or into the app itself in the browser and on iOS, which have no folder beside it; each loaded the first time
 /// a theme names it. <see cref="Apply"/> gives each family the views
 /// name the font the theme gives it, in the UI host's fonts, which lays the text in it out again; a family whose font the
 /// theme leaves out, or that wasn't baked, draws in Vysara's own.
@@ -48,7 +48,8 @@ internal sealed class StudioFonts(FontCollection fonts)
 		return atlas;
 	}
 
-	private static Stream Open(string file) => OperatingSystem.IsBrowser()
+	// The browser and an iOS app bundle have no folder beside the app: there the atlases are embedded
+	private static Stream Open(string file) => OperatingSystem.IsBrowser() || OperatingSystem.IsIOS()
 		? typeof(StudioFonts).Assembly.GetManifestResourceStream(file) ?? throw new FileNotFoundException($"{file} isn't embedded.")
 		: File.OpenRead(Path.Combine(Folder, file));
 }

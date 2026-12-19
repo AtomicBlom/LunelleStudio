@@ -1,0 +1,189 @@
+name: iOS
+
+# The studio on an iPad, on Metal: builds BinaryVibrance.LunelleStudio.iOS on a GitHub-hosted Mac, where Apple's toolchain
+# is, checks the workbench's shaders' Metal source with Apple's own compiler, starts the app in an iPad simulator and keeps
+# a picture of it and its log, and makes an unsigned .ipa for a real iPhone or iPad, which whoever installs it signs with
+# their own Apple account (Sideloadly, AltStore). The run fails if the app logs a Kaldra failure or never draws a frame.
+#
+# A release check, not a per-change one: it runs when a release-candidate tag (rc/1.0.0, say) is pushed, before
+# anything is deployed, or when it is run by hand. Pull requests and pushes to master don't run it, because a Mac is slow
+# to get and most changes don't reach the iOS app.
+#
+# The studio builds on the engine, the audio, the synth and Vysara from checkouts beside it (build/Sources.props), laid
+# out here as siblings, each on its default branch as the Studio workflow takes them: a change here that needs one there
+# passes once that one is merged. A run by hand can name another branch, tag or commit for each.
+on:
+  push:
+    tags: ['rc/**']
+  workflow_dispatch:
+    inputs:
+      kaldra_ref:
+        description: The engine's branch, tag or commit (its default branch when empty)
+        default: ''
+      sirrow_ref:
+        description: Sirrow's branch, tag or commit (its default branch when empty)
+        default: ''
+      lunelle_ref:
+        description: Lunelle's branch, tag or commit (its default branch when empty)
+        default: ''
+      vysara_ref:
+        description: Vysara's branch, tag or commit (its default branch when empty)
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The ios workload is made for one version of Xcode, so these move together, as in the engine's own iOS workflow.
+  DOTNET_VERSION: '11.0.100'
+  WORKLOAD_VERSION: '11.0.100.1'
+  XCODE: /Applications/Xcode_27.2.app
+  # Slang.Sdk packages slangc for Windows alone: this is the Slang release its version holds, from Slang itself.
+  SLANG_VERSION: '2025.13.2'
+  SLANG_SHA256: feffd9b440494d0c248ed313faddb3507531c010e466532810fb8a459620c418
+  APP_ID: com.atomicblom.lunellestudio
+
+jobs:
+  studio:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      # Audio (kits, samples) is kept in Git LFS, here and in Lunelle's library, which the app embeds
+      - uses: actions/checkout@v4
+        with:
+          path: LunelleStudio
+          lfs: true
+
+      - name: Check out the engine
+        uses: actions/checkout@v4
+        with:
+          repository: AtomicBlom/Kaldra
+          ref: ${{ inputs.kaldra_ref }}
+          path: Kaldra
+
+      - name: Check out the audio
+        uses: actions/checkout@v4
+        with:
+          repository: AtomicBlom/Sirrow
+          ref: ${{ inputs.sirrow_ref }}
+          path: Sirrow
+
+      - name: Check out the synth
+        uses: actions/checkout@v4
+        with:
+          repository: AtomicBlom/Lunelle
+          ref: ${{ inputs.lunelle_ref }}
+          path: Lunelle
+          lfs: true
+
+      - name: Check out Vysara
+        uses: actions/checkout@v4
+        with:
+          repository: AtomicBlom/Vysara
+          ref: ${{ inputs.vysara_ref }}
+          path: Vysara
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Choose Xcode
+        run: sudo xcode-select -s "$XCODE" && xcodebuild -version
+
+      - name: Install the ios workload
+        run: dotnet workload install ios --version "$WORKLOAD_VERSION"
+
+      - name: Fetch slangc
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/slang.tar.gz" \
+            "https://github.com/shader-slang/slang/releases/download/v$SLANG_VERSION/slang-$SLANG_VERSION-macos-aarch64.tar.gz"
+          echo "$SLANG_SHA256  $RUNNER_TEMP/slang.tar.gz" | shasum -a 256 -c
+          mkdir "$RUNNER_TEMP/slang"
+          tar -xzf "$RUNNER_TEMP/slang.tar.gz" -C "$RUNNER_TEMP/slang"
+          "$RUNNER_TEMP/slang/bin/slangc" -version
+          echo "SLANGC=$RUNNER_TEMP/slang/bin/slangc" >> "$GITHUB_ENV"
+
+      # DXIL is signed with a Windows-only DXC, and nothing here reads it, so DirectX 12 is off for the whole build.
+      - name: Build for the simulator
+        working-directory: LunelleStudio
+        run: >
+          dotnet build BinaryVibrance.LunelleStudio.iOS -c Release -r iossimulator-arm64
+          -p:SlangCompiler="$SLANGC" -p:UseDirectX12=false
+
+      # The device compiles each shader's Metal source when the app first uses it, so a source Apple's compiler rejects
+      # only shows as the app runs. This compiles the studio's and the engine's UI's now, and says which fail and why.
+      - name: Check the Metal sources
+        run: |
+          mkdir -p artifacts
+          failed=0
+          for f in $(find LunelleStudio/BinaryVibrance.LunelleStudio.iOS/obj Kaldra/BinaryVibrance.Kaldra.UI.Vysara/obj Kaldra/BinaryVibrance.Kaldra.Backend.Metal/obj -name '*.metal' | sort -u); do
+            if ! xcrun -sdk iphonesimulator metal -c "$f" -o /dev/null 2> "$RUNNER_TEMP/metal.err"; then
+              failed=$((failed + 1))
+              echo "::error file=$f::Apple's Metal compiler rejects $(basename "$f")"
+              { echo "== $f"; cat "$RUNNER_TEMP/metal.err"; } | tee -a artifacts/metal-errors.txt
+            fi
+          done
+          echo "$failed Metal source(s) rejected"
+          test "$failed" = 0
+
+      - name: Build the .ipa for a device
+        working-directory: LunelleStudio
+        run: |
+          dotnet publish BinaryVibrance.LunelleStudio.iOS -c Release -r ios-arm64 \
+            -p:SlangCompiler="$SLANGC" -p:UseDirectX12=false -p:EnableCodeSigning=false
+          find BinaryVibrance.LunelleStudio.iOS/bin -name '*.ipa' -exec cp {} ../artifacts/LunelleStudio-unsigned.ipa \;
+          ls -l ../artifacts/LunelleStudio-unsigned.ipa
+
+      - name: Run in an iPad simulator
+        timeout-minutes: 15
+        run: |
+          mkdir -p artifacts
+          app=$(find LunelleStudio/BinaryVibrance.LunelleStudio.iOS/bin/Release/net11.0-ios/iossimulator-arm64 -name '*.app' -maxdepth 1)
+          test -n "$app"
+          ipad=$(xcrun simctl create studio-ipad 'iPad (A16)')
+          xcrun simctl boot "$ipad"
+          xcrun simctl bootstatus "$ipad" -b
+          xcrun simctl install "$ipad" "$app"
+          xcrun simctl launch --console "$ipad" "$APP_ID" > artifacts/simulator.log 2>&1 &
+          launched=$!
+          for _ in $(seq 90); do
+            grep -qE 'Kaldra ran its first frame|Kaldra failed' artifacts/simulator.log && break
+            kill -0 "$launched" 2>/dev/null || break
+            sleep 1
+          done
+          # Long enough for the showcase to open and the workbench to lay itself out
+          sleep 8
+          xcrun simctl io "$ipad" screenshot artifacts/simulator.png || true
+          # terminate waits for the app to exit, which the app doesn't do on SIGTERM
+          # (https://github.com/AtomicBlom/LunelleStudio/issues/32); iOS itself ends an app with SIGKILL, so after ten
+          # seconds the app gets that instead
+          xcrun simctl terminate "$ipad" "$APP_ID" &
+          terminating=$!
+          for _ in $(seq 10); do
+            kill -0 "$terminating" 2>/dev/null || break
+            sleep 1
+          done
+          if kill -0 "$terminating" 2>/dev/null; then
+            echo "::warning::The app was still running ten seconds after SIGTERM, so it was killed"
+            pkill -9 -f 'LunelleStudio.app/LunelleStudio' || true
+            kill "$terminating" 2>/dev/null || true
+          fi
+          # simctl's console stays attached after an app that crashed, so it is stopped rather than waited for
+          kill "$launched" 2>/dev/null || true
+          # A crash's report, with the native stack, is the host's, as the simulator's apps are its processes
+          find "$HOME/Library/Logs/DiagnosticReports" -name 'LunelleStudio*' -exec cp {} artifacts/ \; 2>/dev/null || true
+          cat artifacts/simulator.log
+          grep -q 'Kaldra ran its first frame' artifacts/simulator.log
+          ! grep -q 'Kaldra failed' artifacts/simulator.log
+
+      - name: Keep the picture, the log and the .ipa
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lunelle-studio-ios
+          path: artifacts/
+          if-no-files-found: warn

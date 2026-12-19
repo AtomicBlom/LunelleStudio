@@ -186,6 +186,40 @@ public class WorkbenchFolderTests
 	}
 
 	[Test]
+	public void Over_files_that_hear_only_their_own_writes_a_change_made_elsewhere_is_taken_up_when_read_again()
+	{
+		var folder = MakeFolder();
+		try
+		{
+			using var session = new OfflineSession();
+			using var workbench = new Workbench(session.Engine, session.Engine.Master, new WorkbenchCatalog()) { Files = new DiskFiles(hearsOwnWritesOnly: true) };
+			using var host = WorkbenchFolder.Open(folder, workbench);
+			host.Update();
+			var first = host.Current.ShouldNotBeNull();
+
+			// Another app's save, as an iPhone's or iPad's app never hears it: nothing is read until the host asks
+			File.WriteAllText(Path.Combine(folder, "Songs", "tune.song.json"), Song(90));
+			Thread.Sleep(400);
+			host.Update();
+			host.Current.ShouldBeSameAs(first);
+
+			host.ReadAgain();
+			var deadline = Stopwatch.StartNew();
+			while (ReferenceEquals(host.Current, first) && deadline.Elapsed < TimeSpan.FromSeconds(10))
+			{
+				host.Update();
+				Thread.Sleep(20);
+			}
+			host.Current.ShouldNotBeSameAs(first);
+			host.Current!.Songs.Single().Build().Tempo.ShouldBe(90f);
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[Test]
 	public void A_workbench_over_a_document_undoes_and_saves_its_edits_and_the_music_follows()
 	{
 		var root = Path.Combine(Path.GetTempPath(), "lunelle-studio-document-" + Guid.NewGuid().ToString("N")[..8]);
@@ -222,6 +256,35 @@ public class WorkbenchFolderTests
 		disk.ReadText(song).ShouldContain("\"tempo\": 96");
 		workbench.ViewModel.IsDirty.ShouldBeFalse();
 		document.CanUndo.ShouldBeFalse();
+	}
+
+	[Test]
+	public void Flush_puts_what_the_editor_holds_in_the_journal_before_the_edits_pause()
+	{
+		var root = Path.Combine(Path.GetTempPath(), "lunelle-studio-flush-" + Guid.NewGuid().ToString("N")[..8]);
+		var disk = new MemoryFiles();
+		disk.WriteText(Path.Combine(root, MusicFolder.ProjectFileName), Project);
+		disk.WriteText(Path.Combine(root, "Cues", "tunes.cues.json"), Cues);
+		disk.WriteText(Path.Combine(root, "Patches", "tone.patch.json"),
+			PatchFile.Write(PatchSpec.From(Patch.Build("tone", p => p.Out(p.Sine(1f, Env.Adsr(0.005f, 0.1f, 0.6f, 0.1f)))))));
+		var song = Path.Combine(root, "Songs", "tune.song.json");
+		disk.WriteText(song, Song(120));
+		var document = ProjectDocument.Open(disk, root);
+
+		using var session = new OfflineSession();
+		using var workbench = new Workbench(session.Engine, session.Engine.Master, new WorkbenchCatalog()) { Files = document };
+		using var host = WorkbenchFolder.Open(root, workbench);
+		host.Update();
+
+		// Held by the editor until the edits pause, which no frame comes to tell it once a phone's app has left the screen
+		workbench.Editor!.Edit(root => root["tempo"] = 96);
+		document.ReadText(song).ShouldContain("\"tempo\": 120");
+
+		workbench.Flush();
+		document.ReadText(song).ShouldContain("\"tempo\": 96");
+		disk.ReadText(song).ShouldContain("\"tempo\": 120");
+		// Ended here, the studio recovers the edit from the journal when it opens again
+		ProjectDocument.Open(disk, root).ReadText(song).ShouldContain("\"tempo\": 96");
 	}
 
 	[Test]

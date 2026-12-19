@@ -209,7 +209,7 @@ public sealed partial class Workbench
 			if (index is { } at)
 				list[at] = e;
 			else
-				list.Add(e);
+				list.Add((JsonNode)e);
 		});
 		_editor.Save();
 		Seal();

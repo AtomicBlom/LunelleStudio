@@ -98,6 +98,11 @@ The disk is watched as today (an editor, git, a sync tool):
 - **A file the document has edited** keeps the document's version, and the studio shows a notice naming it: "saving
   will replace Songs/aurora.song.json, changed outside the studio". Whichever saves last wins. Revert takes the disk's.
 
+An iPhone's or iPad's app can't watch its folder: its files hear only the studio's own writes (`DiskFiles`). It reads the
+project again as it comes back on screen (`WorkbenchFolder.ReadAgain`), so what another app changed meanwhile is taken up
+then. A file the document has edited keeps the document's version, as above, but with no notice, since no change was
+heard.
+
 ## 7. In a project with code
 
 - The compile reads the project's music files, and its C#, from the document. A step on a `.cs` file (ejecting a part,

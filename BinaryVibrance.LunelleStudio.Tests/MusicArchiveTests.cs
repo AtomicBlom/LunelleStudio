@@ -78,6 +78,24 @@ public class MusicArchiveTests
 	}
 
 	[Test]
+	public void A_project_replaced_by_a_file_holds_just_its_files_and_one_that_isn_t_a_project_changes_nothing()
+	{
+		var files = new MemoryFiles();
+		var folder = Path.Combine(Path.GetTempPath(), "lunelle-studio-replace", "music");
+		files.WriteText(Path.Combine(folder, "lunelle.meta.json"), "{\"name\": \"old\"}");
+		files.WriteText(Path.Combine(folder, "Songs", "old.song.json"), "{}");
+		files.WriteText(Path.Combine(folder, ".lunelle-studio", "workbench.json"), "{}");
+
+		Should.Throw<InvalidDataException>(() => MusicArchive.Replace(files, folder, [1, 2, 3]));
+		files.List(folder).Order(StringComparer.Ordinal).ShouldBe([".lunelle-studio/workbench.json", "Songs/old.song.json", "lunelle.meta.json"]);
+
+		// What the workbench was doing goes with the old project
+		MusicArchive.Replace(files, folder, Zip(("lunelle.meta.json", "{\"name\": \"new\"}"), ("Songs/new.song.json", "{\"tempo\": 90}"))).ShouldBe(2);
+		files.List(folder).Order(StringComparer.Ordinal).ShouldBe(["Songs/new.song.json", "lunelle.meta.json"]);
+		files.ReadText(Path.Combine(folder, "Songs", "new.song.json")).ShouldBe("{\"tempo\": 90}");
+	}
+
+	[Test]
 	public void A_zip_of_the_folder_holding_a_project_is_taken_from_that_folder()
 	{
 		var files = MusicArchive.Unpack(Zip(

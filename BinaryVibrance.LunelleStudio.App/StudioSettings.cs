@@ -5,13 +5,17 @@ namespace BinaryVibrance.LunelleStudio.App;
 
 /// <summary>
 /// What the player of the studio chose for every project alike: the theme, and how the workbench is laid out. Kept in
-/// <c>%LOCALAPPDATA%\BinaryVibrance\LunelleStudio\settings.json</c> (in the browser, its storage under that path), apart
-/// from what each project opens at (<see cref="WorkbenchStateFile"/>, beside the project).
+/// <c>%LOCALAPPDATA%\BinaryVibrance\LunelleStudio\settings.json</c> (in the browser, its storage under that path; on iOS,
+/// <c>Library/Application Support/LunelleStudio/settings.json</c> in the app's own folder), apart from what each project
+/// opens at (<see cref="WorkbenchStateFile"/>, beside the project).
 /// </summary>
 internal sealed class StudioSettings
 {
-	private static readonly string FilePath = Path.Combine(
-		Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BinaryVibrance", "LunelleStudio", "settings.json");
+	// On iOS, .NET's LocalApplicationData is the app's Documents folder, which the Files app shows beside the music: the
+	// settings go in the app's Library there instead (SpecialFolder.Resources), which nobody browses
+	private static readonly string FilePath = OperatingSystem.IsIOS()
+		? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Resources), "Application Support", "LunelleStudio", "settings.json")
+		: Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BinaryVibrance", "LunelleStudio", "settings.json");
 
 	private string _saved = "";
 

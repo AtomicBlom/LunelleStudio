@@ -5,13 +5,16 @@ name: iOS
 # a picture of it and its log, and makes an unsigned .ipa for a real iPhone or iPad, which whoever installs it signs with
 # their own Apple account (Sideloadly, AltStore). The run fails if the app logs a Kaldra failure or never draws a frame.
 #
+# A release check, not a per-change one: it runs when a release-candidate tag (rc/1.0.0, say) is pushed, before
+# anything is deployed, or when it is run by hand. Pull requests and pushes to master don't run it, because a Mac is slow
+# to get and most changes don't reach the iOS app.
+#
 # The studio builds on the engine, the audio, the synth and Vysara from checkouts beside it (build/Sources.props), laid
 # out here as siblings, each on its default branch as the Studio workflow takes them: a change here that needs one there
 # passes once that one is merged. A run by hand can name another branch, tag or commit for each.
 on:
   push:
-    branches: [master]
-  pull_request:
+    tags: ['rc/**']
   workflow_dispatch:
     inputs:
       kaldra_ref:

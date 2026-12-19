@@ -115,8 +115,10 @@ dotnet publish BinaryVibrance.LunelleStudio.iOS -c Release -r ios-arm64 -p:Slang
   taken up as the studio comes back on screen (beside it in Split View, the next time it does). The studio's settings
   are in the app's Library, which the Files app doesn't show.
 
-The `iOS` workflow builds it on a GitHub-hosted Mac beside the engine's, Sirrow's, Lunelle's and Vysara's checkouts, runs
-it in an iPad simulator, keeping a picture and the log, and makes an unsigned `.ipa` for whoever installs it to sign.
+The `iOS` workflow, run on a release-candidate tag (`rc/…`) or by hand, builds it on a GitHub-hosted Mac beside the
+engine's, Sirrow's, Lunelle's and Vysara's checkouts, runs it in an iPad simulator, keeping a picture and the log, and
+makes an unsigned `.ipa` for whoever installs it to sign. It is a release check, not run on pull requests, so a change
+to the iOS app should run it by hand (`gh workflow run ios.yml --ref <branch>`).
 
 ## Building
 

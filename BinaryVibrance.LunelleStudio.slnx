@@ -3,4 +3,6 @@
   <Project Path="BinaryVibrance.LunelleStudio.Projects/BinaryVibrance.LunelleStudio.Projects.csproj" />
   <Project Path="BinaryVibrance.LunelleStudio.Tests/BinaryVibrance.LunelleStudio.Tests.csproj" />
   <Project Path="BinaryVibrance.LunelleStudio/BinaryVibrance.LunelleStudio.csproj" />
+  <Project Path="tools/analysis/lib/Analysis.csproj" />
+  <Project Path="tools/analysis/tests/Analysis.Tests.csproj" />
 </Solution>
